@@ -1,0 +1,271 @@
+import r from 'raylib'
+import { audioManager } from './audio.js'
+import { inputHandler } from './input/inputHandler.js'
+
+const _prompt = {
+    active: false,
+    message: null,
+    selectedIndex: 0,
+    justOpened: false
+}
+
+const guiComponents = {
+
+    /**
+     * Draws a bordered panel rectangle on screen.
+     * @param {number} x - X position (top-left corner, unless flush is set)
+     * @param {number} y - Y position (top-left corner, unless flush is set)
+     * @param {number} width - Width of the panel
+     * @param {number} height - Height of the panel
+     * @param {object} [options={}]
+     * @param {string} [options.flush="none"] - Alignment: "none" | "left" | "right" | "center"
+     * @param {boolean} [options.borderEnabled=true] - Whether to draw the inner fill rectangle
+     * @param {number} [options.borderThickness=3] - Thickness of the border in pixels
+     * @param {object} [options.borderColor=r.WHITE] - Raylib color for the border
+     * @param {object} [options.fillColor=r.BLACK] - Raylib color for the inner fill
+     */
+    drawPanel(x, y, width, height, options = {}) {
+        const {
+            flush = "none",
+            borderEnabled = true,
+            borderThickness = 3,
+            borderColor = r.WHITE,
+            fillColor = r.BLACK,
+        } = options
+
+        let drawX = x
+        let drawY = y
+
+        if (flush === "center") {
+            drawX = (r.GetScreenWidth() - width) / 2
+            drawY = (r.GetScreenHeight() - height) / 2
+        } else if (flush === "left") {
+            drawX = 0
+        } else if (flush === "right") {
+            drawX = r.GetScreenWidth() - width
+        }
+
+        r.DrawRectangle(drawX, drawY, width, height, borderColor)
+
+        if (borderEnabled) {
+            r.DrawRectangle(
+                drawX + borderThickness,
+                drawY + borderThickness,
+                width - borderThickness * 2,
+                height - borderThickness * 2,
+                fillColor
+            )
+        }
+    },
+
+    /**
+     * Draws a vertical menu list with a selector arrow.
+     * @param {string[]} items - Array of menu item labels
+     * @param {number} selectedIndex - Index of the currently selected item
+     * @param {number} x - X position of the selector column
+     * @param {number} y - Y position of the first item
+     * @param {number} lineHeight - Vertical spacing between items in pixels
+     * @param {object} font - Raylib font object
+     * @param {object} [options={}]
+     * @param {number} [options.fontSize=12] - Font size in pixels
+     * @param {number} [options.spacing=2] - Letter spacing
+     * @param {object} [options.textColor=r.WHITE] - Color for unselected items
+     * @param {object} [options.selectedColor=r.YELLOW] - Color for the selected item and selector
+     * @param {string} [options.selector=">"] - Selector character(s)
+     */
+    drawMenuList(items, selectedIndex, x, y, lineHeight, font, options = {}) {
+        const {
+            fontSize = 12,
+            spacing = 2,
+            textColor = r.WHITE,
+            selectedColor = r.YELLOW,
+            selector = ">"
+        } = options
+
+        const selectorWidth = r.MeasureTextEx(font, selector, fontSize, spacing).x + 8
+
+        items.forEach((item, i) => {
+            const itemY = y + i * lineHeight
+            const color = i === selectedIndex ? selectedColor : textColor
+
+            if (i === selectedIndex) {
+                r.DrawTextEx(font, selector, { x: x, y: itemY }, fontSize, spacing, selectedColor)
+            }
+
+            r.DrawTextEx(font, item, { x: x + selectorWidth, y: itemY }, fontSize, spacing, color)
+        })
+    },
+
+    /**
+     * Draws a panel with text inside it.
+     * @param {string} text - Text to display inside the box
+     * @param {number} x - X position
+     * @param {number} y - Y position
+     * @param {number} width - Width of the box
+     * @param {number} height - Height of the box
+     * @param {object} font - Raylib font object
+     * @param {object} [options={}]
+     * @param {number} [options.fontSize=12] - Font size in pixels
+     * @param {number} [options.spacing=2] - Letter spacing
+     * @param {object} [options.textColor=r.WHITE] - Text color
+     * @param {number} [options.padding=10] - Inner padding in pixels
+     */
+    drawDialogueBox(text, x, y, width, height, font, options = {}) {
+        const {
+            fontSize = 12,
+            spacing = 2,
+            textColor = r.WHITE,
+            padding = 10,
+        } = options
+
+        this.drawPanel(x, y, width, height, options)
+        r.DrawTextEx(font, text, { x: x + padding, y: y + padding }, fontSize, spacing, textColor)
+    },
+
+/**
+ * Draws a text input field displaying the current textBuffer from inputHandler.
+ * @param {number} x - X position
+ * @param {number} y - Y position
+ * @param {number} width - Width of the text box
+ * @param {object} font - Raylib font object
+ * @param {object} [options={}]
+ * @param {number} [options.fontSize=12] - Font size in pixels
+ * @param {number} [options.spacing=2] - Letter spacing
+ * @param {object} [options.textColor=r.WHITE] - Text color
+ * @param {number} [options.borderThickness=3] - Border thickness in pixels
+ * @param {string|null} [options.label=null] - Optional label drawn above the box
+ * @param {boolean} [options.showCursor=false] - Whether to show the blinking cursor
+ */
+    drawTextInputBox(x, y, width, font, options = {}) {
+        const {
+            fontSize = 12,
+            spacing = 2,
+            textColor = r.WHITE,
+            borderThickness = 3,
+            label = null,
+            showCursor = false,
+        } = options
+
+        const height = fontSize + 20
+        const displayText = showCursor
+            ? inputHandler.textBuffer + "_"
+            : inputHandler.textBuffer
+
+        if (label) {
+            r.DrawTextEx(font, label, { x, y: y - fontSize - 6 }, fontSize, spacing, textColor)
+        }
+
+        this.drawPanel(x, y, width, height, { borderThickness })
+        r.DrawTextEx(font, displayText, { x: x + 8, y: y + 8 }, fontSize, spacing, textColor)
+    },
+
+    /**
+     * Opens a centered YES/NO prompt with the given message.
+     * @param {string} message - Message to display in the prompt
+     */
+    showPrompt(message) {
+        _prompt.active = true
+        _prompt.message = message
+        _prompt.selectedIndex = 0
+        _prompt.justOpened = true
+    },
+
+    /**
+     * Closes and resets the active prompt.
+     */
+    closePrompt() {
+        _prompt.active = false
+        _prompt.message = null
+        _prompt.selectedIndex = 0
+    },
+
+    /**
+     * Returns whether a prompt is currently active.
+     * @returns {boolean}
+     */
+    isPromptActive() {
+        return _prompt.active
+    },
+
+    /**
+     * Handles input for the active prompt.
+     * Call once per frame while a prompt is active.
+     * @returns {"yes"|"no"|null} - Returns "yes" or "no" when confirmed, null otherwise
+     */
+    updatePrompt() {
+        if (_prompt.justOpened) {
+            _prompt.justOpened = false
+            return null
+        }
+        if (inputHandler.isLeft()) {
+            audioManager.playSelectSound()
+            _prompt.selectedIndex = 0
+        }
+        if (inputHandler.isRight()) {
+            audioManager.playSelectSound()
+            _prompt.selectedIndex = 1
+        }
+        if (inputHandler.isConfirm()) {
+            return _prompt.selectedIndex === 0 ? "yes" : "no"
+        }
+        return null
+    },
+
+    /**
+     * Draws the currently active prompt on screen.
+     * Must call showPrompt() first. Centered on screen.
+     * @param {object} font - Raylib font object
+     * @param {object} [options={}]
+     * @param {number} [options.fontSize=14] - Font size in pixels
+     * @param {number} [options.spacing=2] - Letter spacing
+     * @param {object} [options.textColor=r.WHITE] - Text color
+     * @param {number} [options.borderThickness=3] - Border thickness in pixels
+     * @param {string} [options.selector=">"] - Selector character(s)
+     * @param {object} [options.selectedColor=r.YELLOW] - Color for the selected option
+     */
+    drawPrompt(font, options = {}) {
+        const {
+            fontSize = 14,
+            spacing = 2,
+            textColor = r.WHITE,
+            borderThickness = 3,
+            selector = ">",
+            selectedColor = r.YELLOW,
+        } = options
+
+        const width = 600
+        const height = 110
+        const x = (r.GetScreenWidth() - width) / 2
+        const y = (r.GetScreenHeight() - height) / 2
+
+        this.drawPanel(x, y, width, height, { borderThickness })
+
+        const msgWidth = r.MeasureTextEx(font, _prompt.message, fontSize, spacing).x
+        const msgX = x + (width - msgWidth) / 2
+        r.DrawTextEx(font, _prompt.message, { x: msgX, y: y + 18 }, fontSize, spacing, textColor)
+
+        const yesText = "YES"
+        const noText = "NO"
+        const yesWidth = r.MeasureTextEx(font, yesText, fontSize, spacing).x
+        const noWidth = r.MeasureTextEx(font, noText, fontSize, spacing).x
+        const selectorWidth = r.MeasureTextEx(font, selector, fontSize, spacing).x
+        const gap = 60
+        const groupWidth = selectorWidth + 8 + yesWidth + gap + selectorWidth + 8 + noWidth
+        const groupX = x + (width - groupWidth) / 2
+        const optionY = y + 68
+
+        const yesX = groupX + selectorWidth + 8
+        const noX = yesX + yesWidth + gap + selectorWidth + 8
+
+        if (_prompt.selectedIndex === 0) {
+            r.DrawTextEx(font, selector, { x: groupX, y: optionY }, fontSize, spacing, selectedColor)
+        } else {
+            r.DrawTextEx(font, selector, { x: yesX + yesWidth + gap, y: optionY }, fontSize, spacing, selectedColor)
+        }
+
+        r.DrawTextEx(font, yesText, { x: yesX, y: optionY }, fontSize, spacing, _prompt.selectedIndex === 0 ? selectedColor : textColor)
+        r.DrawTextEx(font, noText, { x: noX, y: optionY }, fontSize, spacing, _prompt.selectedIndex === 1 ? selectedColor : textColor)
+    },
+}
+
+export { guiComponents }

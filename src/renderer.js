@@ -1,0 +1,23 @@
+import { draw as drawTitleScreen } from './screens/titleScreen.form.js'
+import { draw as drawSaveSelect } from './screens/saveSelect.form.js'
+import { draw as drawPreparation } from './screens/preperation.form.js'
+import { draw as drawVoyage } from './screens/voyage.form.js'
+
+function render(gameState, font) {
+    switch (gameState.current) {
+        case "TITLE_SCREEN":
+            drawTitleScreen(gameState, font)
+            break
+        case "SAVE_SELECT":
+            drawSaveSelect(gameState, font)
+            break
+        case "PREPARATION":
+            drawPreparation(gameState, font)
+            break
+        case "VOYAGE":
+            drawVoyage(gameState, font)
+            break
+    }
+}
+
+export { render }

@@ -1,0 +1,87 @@
+Implementation To-Do-List:
+
+    - Implement internal resolution and resize the window so it fits a bigger screen
+
+    - Write texture loading and rendering
+
+    - Draw textures for the game
+
+    - write preperation form and logic
+        - Write the menus and its submenus, dont store state as global. Keep it local inside logic
+        - Use the main files outside the screens folder
+        - Leave space for the sprites and textures
+
+    - Display name instead of slot in the save select (Optional for the time being)
+
+    - Game loop for the journey state 
+
+    - Designing the textures for the game
+
+    - Audit GUI Components THOROUGHLY
+
+    - Deal with keyboard typing for the inputHandler
+        // Mostly done!
+        Edge Case: input text box goes beyond said box
+             Additional: Even though the display doesn't go beyond, it still goes beyond internally in the textBuffer. I can't
+             truncate it of course, I might need textBuffer for somewhere else
+
+    - Lastly, consider switching to RayJS
+
+
+
+When the game starts, you start out with 10000C 
+
+You need to buy Supplies, Hire your Crew, Plan your route. 
+
+You start with a small ship, which you can either buy or upgrade to a medium then to large ship. 
+(We will change names later lmao, maybe Schooner, Frigates, etc..)
+
+
+Supplies:
+- Food (in kgs)
+- Water (in gallons)
+- Rope (in meters)
+- Wood (in kgs)
+- Canvas (in sq-meters)
+
+Possible example for an object-literal that holds supplies:
+const supplies = {
+    food: 0,
+    water: 0,
+    rope: 0,
+    wood: 0,
+    canvas: 0
+}
+
+Possible example for Crew:
+const crewMember = {
+    id: 1,
+    name: "Marcus",
+    wage: 5,
+    health: 100,
+    morale: 100,
+}
+Note: we might have to store more of these inside a JSON file for the hire selection. Or we could make a code that creates
+a list where stats of each crewmen is randomly determined. But nothing too crazy like 10 Health and 100 Morale.
+
+
+
+As for route, we can determine it with factors that determine: 
+    - Weather 
+    - Distance
+    - Possible Re-supply Locations
+    - Piracy Risk, which can impact profit
+
+Possible example for Route:
+const routeA = {
+    stormFrequency: 0.10,
+    supplyFrequency: 0.05,
+    piracyRisk: 0.00,
+}
+
+
+By the end of the journey. The player is then rewarded with an x amount of Cs which can range from 500-1400C depending
+on what was being delivered. (We could implement some sort of commission selection)
+
+
+

@@ -1,0 +1,16 @@
+{
+  "name": "projectfirstgame",
+  "version": "1.0.0",
+  "description": "When the game starts, you start out with 10000C",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "raylib": "^0.14.0"
+  }
+}
