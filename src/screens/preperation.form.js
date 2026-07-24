@@ -5,6 +5,7 @@ import { gameState } from "../gameState.js"
 
 function draw(gameState, font) {
 
+    r.ClearBackground(r.WHITE)
 
     
 }

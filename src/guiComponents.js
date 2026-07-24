@@ -10,7 +10,13 @@ const _prompt = {
 }
 
 const guiComponents = {
+    screenWidth: 640,
+    screenHeight: 480,
 
+    init(screenWidth, screenHeight) {
+        this.screenWidth = screenWidth
+        this.screenHeight = screenHeight
+    },
     /**
      * Draws a bordered panel rectangle on screen.
      * @param {number} x - X position (top-left corner, unless flush is set)
@@ -22,7 +28,7 @@ const guiComponents = {
      * @param {boolean} [options.borderEnabled=true] - Whether to draw the inner fill rectangle
      * @param {number} [options.borderThickness=3] - Thickness of the border in pixels
      * @param {object} [options.borderColor=r.WHITE] - Raylib color for the border
-     * @param {object} [options.fillColor=r.BLACK] - Raylib color for the inner fill
+     * @param {object} [options.fillColor=r.DARKBLUE] - Raylib color for the inner fill
      */
     drawPanel(x, y, width, height, options = {}) {
         const {
@@ -30,19 +36,19 @@ const guiComponents = {
             borderEnabled = true,
             borderThickness = 3,
             borderColor = r.WHITE,
-            fillColor = r.BLACK,
+            fillColor = r.DARKBLUE,
         } = options
 
         let drawX = x
         let drawY = y
 
         if (flush === "center") {
-            drawX = (r.GetScreenWidth() - width) / 2
-            drawY = (r.GetScreenHeight() - height) / 2
+            drawX = (this.screenWidth - width) / 2
+            drawY = (this.screenHeight - height) / 2
         } else if (flush === "left") {
             drawX = 0
         } else if (flush === "right") {
-            drawX = r.GetScreenWidth() - width
+            drawX = this.screenWidth - width
         }
 
         r.DrawRectangle(drawX, drawY, width, height, borderColor)
@@ -225,7 +231,7 @@ const guiComponents = {
      */
     drawPrompt(font, options = {}) {
         const {
-            fontSize = 14,
+            fontSize = 13,
             spacing = 2,
             textColor = r.WHITE,
             borderThickness = 3,
@@ -233,10 +239,10 @@ const guiComponents = {
             selectedColor = r.YELLOW,
         } = options
 
-        const width = 600
+        const width = 500
         const height = 110
-        const x = (r.GetScreenWidth() - width) / 2
-        const y = (r.GetScreenHeight() - height) / 2
+        const x = (this.screenWidth - width) / 2
+        const y = (this.screenHeight - height) / 2
 
         this.drawPanel(x, y, width, height, { borderThickness })
 

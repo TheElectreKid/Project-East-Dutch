@@ -2,6 +2,7 @@ import { draw as drawTitleScreen } from './screens/titleScreen.form.js'
 import { draw as drawSaveSelect } from './screens/saveSelect.form.js'
 import { draw as drawPreparation } from './screens/preperation.form.js'
 import { draw as drawVoyage } from './screens/voyage.form.js'
+//Not really the correct name for this file, but too late for that lmao
 
 function render(gameState, font) {
     switch (gameState.current) {

@@ -24,7 +24,8 @@ const inputHandler = {
     },
     clearTextBuffer() {
         this.textBuffer = ""
-    }
+    },
+
 }
 
 
