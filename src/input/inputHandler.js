@@ -10,6 +10,7 @@ const inputHandler = {
     isLeft()  { return r.IsKeyPressed(r.KEY_LEFT) },
     isRight() { return r.IsKeyPressed(r.KEY_RIGHT) },
     isBackspace() {return r.IsKeyPressed(r.KEY_BACKSPACE)},
+    isDelete() {return r.IsKeyPressed(r.KEY_DELETE)},
     getWrittenChar() {
         
         const keyBeingPressed = r.GetCharPressed()

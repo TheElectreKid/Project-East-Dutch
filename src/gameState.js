@@ -27,8 +27,29 @@ const gameState = {
     voyageProgress: 0,
     tickCount: 0,
     activeEvent: null,
-    gameIsLoading: false,
+
+    loadingScreen: true,
+    loadingIndex: 0,
+    loadSec: 0,
+
+    nowLoading() {
+        if (this.loadingScreen) {
+    
+            this.loadSec += r.GetFrameTime()
+
+            if (this.loadingIndex == 8) {
+                this.loadingScreen = false
+            }
+            if (this.loadSec >= 1) {
+                this.loadingIndex++
+                this.loadSec = 0
+                console.log(`${this.loadingIndex}`)
+            }
+        }
+    }
+
 }
+
 
 function gameStateHandler(gameState) {
     switch (gameState.current) {
@@ -40,6 +61,7 @@ function gameStateHandler(gameState) {
 }
 
 function transitionStateTo(gameState, newState) {
+    r.ClearBackground(r.BLACK)
     gameState.previous = gameState.current
     gameState.current = newState
 }

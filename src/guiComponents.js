@@ -9,6 +9,12 @@ const _prompt = {
     justOpened: false
 }
 
+const _popUp = {
+    active: false,
+    message: null,
+    justOpened: false,
+}
+
 const guiComponents = {
     screenWidth: 640,
     screenHeight: 480,
@@ -272,6 +278,74 @@ const guiComponents = {
         r.DrawTextEx(font, yesText, { x: yesX, y: optionY }, fontSize, spacing, _prompt.selectedIndex === 0 ? selectedColor : textColor)
         r.DrawTextEx(font, noText, { x: noX, y: optionY }, fontSize, spacing, _prompt.selectedIndex === 1 ? selectedColor : textColor)
     },
+
+    /**
+     * Displays a pop-up with the given message
+     * @param {string} message - Message to display in the pop-up 
+     */
+
+    showPopUp(message) {
+        _popUp.active = true
+        _popUp.message = message
+        _popUp.justOpened = true
+    },
+
+    /**
+     * Closes a displayed pop-up
+     */
+
+    closePopUp() {
+        _popUp.active = false
+        _popUp.justOpened = false
+    },
+
+    /**
+     * Returns whether a pop-up is currently active
+     * @returns {boolean}
+     */
+
+    isPopUpActive() {
+        return _popUp.active
+    },
+
+    /**
+     * Handles input for the active pop-up
+     * @returns Returns null, pop-up disappears when confirmed
+     */
+
+    updatePopUp() {
+        if (_popUp.justOpened) {
+            _popUp.justOpened = false
+            return null
+        }
+        // if (inputHandler.isConfirm()) {
+        //     this.closePopUp()
+        // }
+    },
+
+    drawPopUp(font, options = {}) {
+        const {
+            fontSize = 13,
+            spacing = 2,
+            textColor = r.WHITE,
+            borderThickness = 3,
+            selector = ">",
+            selectedColor = r.YELLOW,
+        } = options
+
+        const msgWidth = r.MeasureTextEx(font, _popUp.message, fontSize, spacing).x
+        const width = msgWidth + 40
+        const height = 50
+        const x = (this.screenWidth - width) / 2
+        const y = (this.screenHeight - height) / 2
+        const msgX = x + (width - msgWidth) / 2
+
+        this.drawPanel(x, y, width, height, { borderThickness })
+
+
+        r.DrawTextEx(font, _popUp.message, { x: msgX, y: y + 18 }, fontSize, spacing, textColor)
+    }
+    
 }
 
 export { guiComponents }

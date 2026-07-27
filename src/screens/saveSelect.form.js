@@ -1,9 +1,9 @@
 import r from 'raylib'
-import { newNameTyping, saveSelectIndex } from './saveSelect.logic.js'
+import { newNameTyping, saveSelectIndex, saveDisplay} from './saveSelect.logic.js'
 import { guiComponents } from "../guiComponents.js"
 import { inputHandler } from '../input/inputHandler.js'
 
-const saveSlotList = ['SLOT 0', 'SLOT 1', 'SLOT 2'] //We might change this to implement a used slot system in the gui where it displays a name and date of last save
+saveDisplay.handleSaveDataNames()
 
 function draw(gameState, font) {
     r.DrawTextEx(font, "SAVE SELECT", { x: 100, y: 160 }, 16, 2, r.RAYWHITE)
@@ -12,8 +12,8 @@ function draw(gameState, font) {
         borderThickness: 3,
     })
 
-    guiComponents.drawMenuList(saveSlotList, saveSelectIndex, 110, 220, 24, font, {
-        fontSize: 16,
+    guiComponents.drawMenuList(saveDisplay.slotList, saveSelectIndex, 110, 220, 24, font, {
+        fontSize: 15,
         selectedColor: r.YELLOW,
         selector: ">>>"
     })
@@ -29,6 +29,10 @@ function draw(gameState, font) {
 
     if (guiComponents.isPromptActive()) {
         guiComponents.drawPrompt(font)
+    }
+
+    if (guiComponents.isPopUpActive()) {
+        guiComponents.drawPopUp(font)
     }
 
     if (gameState.saveIsLoading) {

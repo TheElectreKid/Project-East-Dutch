@@ -1,17 +1,8 @@
 Implementation To-Do-List:
-
-    - Implement internal resolution and resize the window so it fits a bigger screen
-
-    - Write texture loading and rendering
-
-    - Draw textures for the game
-
     - write preperation form and logic
         - Write the menus and its submenus, dont store state as global. Keep it local inside logic
         - Use the main files outside the screens folder
         - Leave space for the sprites and textures
-
-    - Display name instead of slot in the save select (Optional for the time being)
 
     - Game loop for the journey state 
 
@@ -19,14 +10,26 @@ Implementation To-Do-List:
 
     - Audit GUI Components THOROUGHLY
 
+
+
+    - Lastly, consider switching to RayJS ( Can't lmao, a full refactor is required. )
+
+    DONE:
+    - /Display name instead of slot in the save select (Optional for the time being)
+
+    - /Handle delete when the slot is empty
+
+    - /Implement internal resolution and resize the window so it fits a bigger screen (done sort of?)
+
+    - /Write texture loading and rendering
+
+    - /Draw textures for the game
+
     - Deal with keyboard typing for the inputHandler
         // Mostly done!
         Edge Case: input text box goes beyond said box
              Additional: Even though the display doesn't go beyond, it still goes beyond internally in the textBuffer. I can't
              truncate it of course, I might need textBuffer for somewhere else
-
-    - Lastly, consider switching to RayJS
-
 
 
 When the game starts, you start out with 10000C 
@@ -78,6 +81,13 @@ const routeA = {
     supplyFrequency: 0.05,
     piracyRisk: 0.00,
 }
+
+Also the most important mechanic, diseases. Different mechanics too, on how it deals with people and how you deal with it.
+- Scurvy
+- Typhus
+- Yellow Fever
+- Dysentery
+- Smallpox
 
 
 By the end of the journey. The player is then rewarded with an x amount of Cs which can range from 500-1400C depending

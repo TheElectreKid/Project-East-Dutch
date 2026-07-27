@@ -16,7 +16,8 @@ const playerNew = {
                 rope: 0,
                 wood: 0,
                 canvas: 0,
-                deckhands: []
+                deckhands: [],
+                //lastModified: ""
             })
             fs.mkdirSync(SAVE_DIR, { recursive: true })
             fs.writeFileSync(getSavePath(saveSlot), newPlayerTemplate, 'utf-8')
@@ -73,9 +74,9 @@ const playerCurrent = {
     },
 
     deletePlayerSave(saveSlot) {
-        if (this.loadedPlayerData === null) {
-            return "No player data loaded in!"
-        }
+        // if (this.loadedPlayerData === null) {
+        //     return "No player data loaded in!"
+        // }
         try {
             fs.unlinkSync(getSavePath(saveSlot))
         }

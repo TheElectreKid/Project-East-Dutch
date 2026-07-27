@@ -5,15 +5,46 @@ import { guiComponents } from '../guiComponents.js'
 import { audioManager } from '../audio.js'
 import { startGame } from '../main.js'
 
+
 let newNameTyping = false 
 let promptState = null
+let popUpState = false
 let saveSelectIndex = 0
 
-// null, "confirm", "loading", "empty", "corrupted"
+const saveDisplay = {
+    slotList: [],
+
+    handleSaveDataNames() {
+        this.slotList = []
+        for (let i = 0; i<=2 ; i++) {
+            const readSave = playerCurrent.readPlayerSave(i)
+            if (readSave.status === "empty") {
+                this.slotList.push(`SLOT ${i}`)
+            }
+            else if (readSave.status === "corrupted") {
+                this.slotList.push(`SAVE CORRUPTED!`)
+            }
+            else if (readSave.status === "ok") {
+                const playerNameSave = playerCurrent.loadedPlayerData.name
+                this.slotList.push(`${playerNameSave} at SLOT ${i}`)
+            }
+
+        }
+        return this.slotList
+    }
+
+}
+
+//=======================================================================================
 
 function update(gameState) {
     if (promptState) {
         handlePromptInput(gameState)
+        return
+    }
+
+    if (popUpState) {
+        handlePopUpInput()
         return
     }
 
@@ -41,7 +72,28 @@ function update(gameState) {
         console.log("Returning to title screen")
         transitionStateTo(gameState, "TITLE_SCREEN")
     }
+    if (inputHandler.isDelete()) {
+        promptState = "delete"
+        audioManager.playCancelSound()
+        guiComponents.showPrompt(`ARE YOU SURE TO DELETE ${saveSelectIndex}?`)
+        console.log(`Prompt opened for deletion of slot ${saveSelectIndex}`)
+    }
 }
+
+//=======================================================================================
+
+function handlePopUpInput() {
+    if (popUpState === true) {
+        if (inputHandler.isConfirm()) {
+            audioManager.playConfirmSound()
+            guiComponents.closePopUp()
+            popUpState = false
+            
+        }
+    }
+}
+
+//=======================================================================================
 
 function handlePromptInput(gameState) {
     if (promptState === "loading") return
@@ -112,15 +164,47 @@ function handlePromptInput(gameState) {
     else if (promptState === "naming") {    
         handleNewName(gameState, answer)
     }
+
+    else if (promptState === "delete") {
+        gameState.selectedSaveSlot = saveSelectIndex
+        const loadedSave = playerCurrent.readPlayerSave(gameState.selectedSaveSlot)
+
+        if (loadedSave.status === "empty") {
+            guiComponents.showPopUp("SLOT IS EMPTY!")
+            promptState = null
+            guiComponents.closePrompt()
+            popUpState = true 
+        }
+
+        else if (answer === "yes") {
+            guiComponents.closePrompt()
+            audioManager.playConfirmSound()
+            playerCurrent.deletePlayerSave(gameState.selectedSaveSlot)
+            promptState = null
+            console.log ("Save data deleted succesfully!")
+            saveDisplay.handleSaveDataNames()
+            guiComponents.showPopUp("Delete successful!")      
+            popUpState = true   
+        }
+        else if (answer === "no" ) {
+            guiComponents.closePrompt()
+            audioManager.playCancelSound()
+            promptState = null
+        }
+    }
+
+
     
 }
+
+//=======================================================================================
 
 //Must return a bool for a guard statement for 
 function handleNewName(gameState, answer) {
     //Pop up the box for name prompt first
     newNameTyping = true;
     inputHandler.getWrittenChar()
-    
+
     if (inputHandler.isBackspace()) {
         inputHandler.textBuffer = inputHandler.textBuffer.slice(0, -1)
     }
@@ -175,4 +259,4 @@ function handleNewName(gameState, answer) {
 }
 
 
-export { update, saveSelectIndex, newNameTyping }
+export { update, saveSelectIndex, newNameTyping, saveDisplay}

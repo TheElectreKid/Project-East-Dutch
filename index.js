@@ -1,5 +1,5 @@
 import path from 'path'
-import { FONTS } from './src/paths.js'
+import { FONTS, ASSETS } from './src/paths.js'
 import { audioManager } from './src/audio.js'
 import { textureLoader } from './src/texture.js'
 import { startGame } from './src/main.js'
@@ -10,12 +10,17 @@ const { FLAG_VSYNC_HINT, LoadRenderTexture, TEXTURE_FILTER_POINT } = r
 
 console.log("Project East Dutch ver 1.0.0.1 by J.Ramac")
 
-const screenWidth = 960
-const screenHeight = 720
+const screenWidth = 1152
+const screenHeight = 864
 
 r.SetConfigFlags(FLAG_VSYNC_HINT)
-r.InitWindow(screenWidth, screenHeight, "Project East Dutch")
+r.InitWindow(screenWidth, screenHeight, "SCURVY Indev")
 textureLoader.initTextureManager()
+
+const icon = r.LoadImage(path.join(ASSETS, "textures/icon.png"))
+r.SetWindowIcon(icon)
+r.UnloadImage(icon)
+
 r.SetWindowMinSize(800, 600)
 
 const gameScreenWidth = 640
