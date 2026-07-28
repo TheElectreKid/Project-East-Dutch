@@ -37,6 +37,17 @@ const textureLoader = {
             0.0,
             r.WHITE
         )
+    },
+
+    drawBackground1() {
+        r.DrawTexturePro(
+            this.bgAtlas,
+            this.bgTiles.bg1,
+            {x: 0, y: 0, width:640, height: 480 },
+            {x: 0, y: 0,},
+            0.0,
+            r.WHITE
+        )
     }
 
 }

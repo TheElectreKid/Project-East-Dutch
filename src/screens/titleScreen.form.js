@@ -16,6 +16,7 @@ function draw(gameState, font) {
 
 
     r.DrawTextEx(font, "PROJECT EAST DUTCH", { x: 118, y: 180 }, 20, 2, r.RAYWHITE)
+    r.DrawTextEx(font, "SCURVY InDev", {x: 10, y: 460}, 10, 2, r.RAYWHITE)
 
     if (showStartPrompt) {
         r.DrawTextEx(font, "PRESS ENTER TO START", { x: 180, y: 350 }, 12, 2, r.RAYWHITE)

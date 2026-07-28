@@ -2,9 +2,9 @@ import r from 'raylib'
 import { textureLoader } from '../texture.js'
 import { guiComponents } from "../guiComponents.js"
 import { gameState } from "../gameState.js"
+import { menuSelectIndex, prepMenuList } from './preparation.logic.js'
 
-
-
+//==================================================================================
 function draw(gameState, font) {
 //Loading Screen Drawing! Use as boilerplate. NEEDS gameState object!
     if (gameState.loadingScreen) {
@@ -18,12 +18,56 @@ function draw(gameState, font) {
     }
     else if (!gameState.loadingScreen) {
         r.ClearBackground(r.WHITE)
+        mainFormRender(font)   
+    }
+}
+//==================================================================================
+function mainFormRender(font) {
+    textureLoader.drawBackground1()
+
+    //Preperation Menu
+    if (gameState.preparationStep === "PREP_MENU_SELECT") {
+        guiComponents.drawMenuList(
+            prepMenuList,
+            menuSelectIndex, 300, 240, 24, font, {
+                fontSize: 14,
+                selectedColor: r.YELLOW,
+                selector: ">"
+            }
+        )
+    }
+
+    //Commission Menu
+    if (gameState.preparationStep === "COMMISSION_SELECT") {
 
     }
-//====================================================================
-    
-    //Draw the rest of the form here
-}
 
+    //Prompt
+    if (guiComponents.isPromptActive()) {
+        guiComponents.drawPrompt(font)
+    }
+
+
+
+    //Draw the rest of the form 
+    
+    //Menu List: 
+        //Commissions List
+            //Commissions Category: Cargo, Passenger
+            //Difficulties: Novice, Journeyman, Expert
+                //Supply Shop (So they don't miss buying shit lmao)
+                    //Begin Journey
+
+        //Supply Shop
+            //Buy, Sell, 
+            
+        //Hire Crew (Taverns)
+            //Crew Available List
+
+        //Return to title
+
+
+}
+//==================================================================================
 
 export { draw }

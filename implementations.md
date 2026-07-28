@@ -2,15 +2,15 @@ Implementation To-Do-List:
     - write preperation form and logic
         - Write the menus and its submenus, dont store state as global. Keep it local inside logic
         - Use the main files outside the screens folder
-        - Leave space for the sprites and textures
+        - Leave space for the sprites and 
+        
+    - Writing the menu for the preperation form
 
     - Game loop for the journey state 
 
     - Designing the textures for the game
 
     - Audit GUI Components THOROUGHLY
-
-
 
     - Lastly, consider switching to RayJS ( Can't lmao, a full refactor is required. )
 

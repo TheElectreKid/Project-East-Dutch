@@ -15,7 +15,7 @@ function draw(gameState, font) {
     guiComponents.drawMenuList(saveDisplay.slotList, saveSelectIndex, 110, 220, 24, font, {
         fontSize: 15,
         selectedColor: r.YELLOW,
-        selector: ">>>"
+        selector: ">"
     })
 
     if (newNameTyping) {

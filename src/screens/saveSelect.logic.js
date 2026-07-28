@@ -12,6 +12,8 @@ let popUpState = false
 let saveSelectIndex = 0
 
 const saveDisplay = {
+    //NOTE: This doesn't actually "display" it's to for showing the read save data in the list in
+    //the actual display
     slotList: [],
 
     handleSaveDataNames() {

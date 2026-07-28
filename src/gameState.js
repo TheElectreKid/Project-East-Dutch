@@ -15,11 +15,13 @@ const gameState = {
     // EVENT        — interrupts the voyage loop, previous saves return state
     // PORT         — mid-voyage stop, limited resupply
     // GAME_OVER    — loss condition reached
-    preparationStep: null,
-    // Used for the preperation screen's submenu's yet to be determined if this belongs here or not.
+
+    preparationStep: "PREP_MENU_SELECT",
+    // Used for the preperation screen's menu
     // Valid substates:
-    // NEW_PLAYER_NAME - Only active once after creation, when active. A pop-show up to enter new name
-    // PREPARATION_MENU_SELECT - The default state aftew typing down a name
+    // PREP_MENU_SELECT - The default state aftew typing down a 
+    // COMMISSION_SELECT
+
 
 
     selectedSaveSlot: null,
@@ -37,7 +39,8 @@ const gameState = {
     
             this.loadSec += r.GetFrameTime()
 
-            if (this.loadingIndex == 8) {
+            //Default loading time is 8, set to 1 if needed when debugging
+            if (this.loadingIndex == 1) {
                 this.loadingScreen = false
             }
             if (this.loadSec >= 1) {
@@ -46,8 +49,19 @@ const gameState = {
                 console.log(`${this.loadingIndex}`)
             }
         }
-    }
+    },
 
+    clearGlobalGameState() {
+        this.preparationStep = "PREP_MENU_SELECT"
+        this.selectedSaveSlot = null
+        this.activeCommission = null
+        this.voyageProgress = 0
+        this.tickCount = 0
+        this.activeEvent = null
+        this.loadingScreen = true
+        this.loadingIndex = 0
+        this.loadSec = 0
+    }
 }
 
 
