@@ -11,6 +11,7 @@ let prepMenuList = ["Commissions List", "Supply Shop", "Tavern", "Return to Titl
 
 //=================================================================================
 // Prompt State handling
+//==================================================================================
 function handlePromptInput() {
     if (promptState === "QUIT_GAME?") {
         const answer = guiComponents.updatePrompt()
@@ -42,8 +43,9 @@ if (promptState) {
 if (gameState.loadingScreen) {
     gameState.nowLoading()
 }
-
-//=================================================================================
+//==================================================================================
+//Input Handling
+//==================================================================================
 if (inputHandler.isUp()) {
     menuSelectIndex = Math.max(0, menuSelectIndex - 1)
     audioManager.playSelectSound()
@@ -53,22 +55,28 @@ if (inputHandler.isDown()) {
     menuSelectIndex = Math.min(3, menuSelectIndex + 1)
     audioManager.playSelectSound()
 }
-//==================================================================================
-//PREP MAIN MENU
-if (gameState.preparationStep === "PREP_MENU_SELECT") {
-    if (menuSelectIndex === 3) {
-        if (inputHandler.isConfirm()) {
-            promptState = "QUIT_GAME?"
-            guiComponents.showPrompt("Are you sure you want to quit?")
-            audioManager.playConfirmSound()
-        }
-    }
 
-    // if (inputHandler.isBack()) {
-    //     audioManager.playCancelSound()
-    // }
-    
+//==================================================================================
+//MENU SELECT
+//==================================================================================
+//OPEN SUPPLY SHOP
+if (menuSelectIndex === 1) {
+    if (inputHandler.isConfirm()) {
+        audioManager.playConfirmSound()
+        gameState.resetLoadingScreen()
+        transitionStateTo(gameState, "SUPPLY_SHOP")
+    }
 }
+
+//QUIT TO MAIN MENU (Prompt handling is at the top)
+if (menuSelectIndex === 3) {
+    if (inputHandler.isConfirm()) {
+        promptState = "QUIT_GAME?"
+        guiComponents.showPrompt("Are you sure you want to quit?")
+        audioManager.playConfirmSound()
+    }
+}
+
 //==================================================================================
 
 

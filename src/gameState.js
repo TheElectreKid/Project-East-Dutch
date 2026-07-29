@@ -1,27 +1,31 @@
 import r from 'raylib'
+import { inputHandler } from './input/inputHandler.js'
 import { update as updateTitleScreen } from './screens/titleScreen.logic.js'
 import { update as updateSaveSelect } from './screens/saveSelect.logic.js'
 import { update as updatePreparation } from './screens/preparation.logic.js'
 import { update as updateVoyage } from './screens/voyage.logic.js'
+import { update as updateSupplyShop} from './screens/shop.logic.js'
+
+
 
 const gameState = {
     current: "TITLE_SCREEN",
     previous: null,
     // Valid game states:
-    // TITLE_SCREEN — the opening screen
-    // SAVE_SELECT  — slot picker, new or continue
-    // PREPARATION  — buy ship, supplies, hire crew, pick commission
-    // VOYAGE       — the journey loop, ticks and events
-    // EVENT        — interrupts the voyage loop, previous saves return state
-    // PORT         — mid-voyage stop, limited resupply
-    // GAME_OVER    — loss condition reached
+    // TITLE_SCREEN      — the opening screen
+    // SAVE_SELECT       — slot picker, new or continue
+    // PREPARATION       — menu to open the following
+    // COMMISSION_SELECT — pick commission
+    // SUPPLY_SHOP       — buy supplies
+    // TAVERN            — hire crewmen
+    // SHIP_BUILDER      — commission a ship to be built
+    // VOYAGE            — the journey loop, ticks and events
 
-    preparationStep: "PREP_MENU_SELECT",
-    // Used for the preperation screen's menu
-    // Valid substates:
-    // PREP_MENU_SELECT - The default state aftew typing down a 
-    // COMMISSION_SELECT
-
+    // EVENT:
+    // STATUS_CHANGE 
+    // PIRATE_RAID       — interrupts the voyage loop, previous saves return state
+    // PORT              — mid-voyage stop, limited resupply
+    // GAME_OVER         — loss condition reached
 
 
     selectedSaveSlot: null,
@@ -34,13 +38,19 @@ const gameState = {
     loadingIndex: 0,
     loadSec: 0,
 
+    resetLoadingScreen() {
+        this.loadingScreen = true
+        this.loadingIndex = 0
+        this.loadSec = 0
+    },
+
     nowLoading() {
         if (this.loadingScreen) {
     
             this.loadSec += r.GetFrameTime()
 
             //Default loading time is 8, set to 1 if needed when debugging
-            if (this.loadingIndex == 1) {
+            if (this.loadingIndex == 2) {
                 this.loadingScreen = false
             }
             if (this.loadSec >= 1) {
@@ -61,6 +71,7 @@ const gameState = {
         this.loadingScreen = true
         this.loadingIndex = 0
         this.loadSec = 0
+        inputHandler.clearTextBuffer()
     }
 }
 
@@ -71,6 +82,7 @@ function gameStateHandler(gameState) {
         case "SAVE_SELECT":   updateSaveSelect(gameState);  break
         case "PREPARATION":   updatePreparation(gameState); break
         case "VOYAGE":        updateVoyage(gameState);      break
+        case "SUPPLY_SHOP":   updateSupplyShop(gameState);  break
     }
 }
 

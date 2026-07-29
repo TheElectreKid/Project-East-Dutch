@@ -8,18 +8,16 @@ const textureLoader = {
     //We need backgrounds
     //We need character sprites
     bgAtlas: null,
-    bgTiles: {
-        bg0: { x: 0,   y: 0,   width: 320, height: 240 },
-        bg1: { x: 320, y: 0,   width: 320, height: 240 },
-        bg2: { x: 640, y: 0,   width: 320, height: 240 },
-        bg3: { x: 0,   y: 240, width: 320, height: 240 },
-        bg4: { x: 320, y: 240, width: 320, height: 240 },
-        bg5: { x: 640, y: 240, width: 320, height: 240 },
-    },
-
-
 
     
+    bgTiles: {
+        bg0: { x: 0,   y: 0,   width: 320, height: 240 }, //Title Screen 
+        bg1: { x: 320, y: 0,   width: 320, height: 240 }, //Preperation Screen
+        bg2: { x: 640, y: 0,   width: 320, height: 240 }, //Supply Shop
+        bg3: { x: 0,   y: 240, width: 320, height: 240 }, //Tavern
+        bg4: { x: 320, y: 240, width: 320, height: 240 }, //Ship Builder Screen
+        bg5: { x: 640, y: 240, width: 320, height: 240 }, //Commission Screen
+    },
 
     initTextureManager() {
         //Loads textures into memory for use
@@ -28,10 +26,10 @@ const textureLoader = {
     
     },
 
-    drawBackground0() {
+    drawBackground(bg) {
         r.DrawTexturePro(
             this.bgAtlas,
-            this.bgTiles.bg0,
+            this.bgTiles[bg],
             {x: 0, y: 0, width:640, height: 480 },
             {x: 0, y: 0,},
             0.0,
@@ -39,16 +37,6 @@ const textureLoader = {
         )
     },
 
-    drawBackground1() {
-        r.DrawTexturePro(
-            this.bgAtlas,
-            this.bgTiles.bg1,
-            {x: 0, y: 0, width:640, height: 480 },
-            {x: 0, y: 0,},
-            0.0,
-            r.WHITE
-        )
-    }
 
 }
 

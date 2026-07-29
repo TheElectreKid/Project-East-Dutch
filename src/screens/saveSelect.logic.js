@@ -223,7 +223,9 @@ function handleNewName(gameState, answer) {
             playerCurrent.writePlayerSave(gameState.selectedSaveSlot)
             console.log("Proceeding to preparation...")
             promptState = null
+            newNameTyping = false
             audioManager.playChimeSound()
+            saveDisplay.handleSaveDataNames()
             transitionStateTo(gameState, "PREPARATION")
             return true
         }

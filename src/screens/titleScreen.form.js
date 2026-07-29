@@ -5,7 +5,7 @@ let blinkTimer = 0
 let showStartPrompt = true
 
 function draw(gameState, font) {
-    textureLoader.drawBackground0()
+    textureLoader.drawBackground("bg0")
 
     blinkTimer += r.GetFrameTime()
     if (blinkTimer >= 0.5) {

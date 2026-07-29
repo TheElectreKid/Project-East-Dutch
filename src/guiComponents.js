@@ -344,6 +344,49 @@ const guiComponents = {
 
 
         r.DrawTextEx(font, _popUp.message, { x: msgX, y: y + 18 }, fontSize, spacing, textColor)
+    },
+    /**
+     * Draws a horizontal menu list with a selector arrow.
+     * @param {string[]} items - Array of menu item labels
+     * @param {number} selectedIndex - Index of the currently selected item
+     * @param {number} x - X position of the containing area
+     * @param {number} y - Y position of the containing area
+     * @param {number} width - Width of the containing area
+     * @param {number} height - Height of the containing area
+     * @param {number} gap - Horizontal spacing between items in pixels
+     * @param {object} font - Raylib font object
+     * @param {object} [options={}]
+     * @param {number} [options.fontSize=13] - Font size in pixels
+     * @param {number} [options.spacing=2] - Letter spacing
+     * @param {object} [options.textColor=r.WHITE] - Color for unselected items
+     * @param {object} [options.selectedColor=r.YELLOW] - Color for the selected item and selector
+     * @param {string} [options.selector=">"] - Selector character(s)
+     */
+    drawMenuListRow(items, selectedIndex, x, y, width, height, gap, font, options = {}) {
+        const {
+            fontSize = 13,
+            spacing = 2,
+            textColor = r.WHITE,
+            selectedColor = r.YELLOW,
+            selector = ">",
+        } = options
+
+        const itemWidths = items.map(item => r.MeasureTextEx(font, item, fontSize, spacing).x)
+        const selectorWidth = r.MeasureTextEx(font, selector, fontSize, spacing).x
+        const totalItemWidths = itemWidths.reduce((sum, w) => sum + w, 0)
+        const groupWidth = (selectorWidth + 8) * items.length + totalItemWidths + gap * (items.length - 1)
+        const groupCenterX = x + (width - groupWidth) / 2
+        const groupCenterY = y + (height - fontSize) / 2
+
+        let currentItemX = groupCenterX
+        items.forEach((item, i) => {
+            const color = i === selectedIndex ? selectedColor : textColor
+            if (i === selectedIndex) {
+                r.DrawTextEx(font, selector, { x: currentItemX, y: groupCenterY }, fontSize, spacing, selectedColor)
+            }
+            r.DrawTextEx(font, item, { x: currentItemX + selectorWidth + 8, y: groupCenterY }, fontSize, spacing, color)
+            currentItemX += selectorWidth + 8 + itemWidths[i] + gap
+        })
     }
     
 }

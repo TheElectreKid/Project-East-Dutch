@@ -23,10 +23,10 @@ function draw(gameState, font) {
 }
 //==================================================================================
 function mainFormRender(font) {
-    textureLoader.drawBackground1()
+    textureLoader.drawBackground("bg1")
 
     //Preperation Menu
-    if (gameState.preparationStep === "PREP_MENU_SELECT") {
+    if (gameState.current === "PREPARATION") {
         guiComponents.drawMenuList(
             prepMenuList,
             menuSelectIndex, 300, 240, 24, font, {
@@ -37,17 +37,7 @@ function mainFormRender(font) {
         )
     }
 
-    //Commission Menu
-    if (gameState.preparationStep === "COMMISSION_SELECT") {
-
-    }
-
-    //Prompt
-    if (guiComponents.isPromptActive()) {
-        guiComponents.drawPrompt(font)
-    }
-
-
+    //Tavern
 
     //Draw the rest of the form 
     
@@ -66,7 +56,11 @@ function mainFormRender(font) {
 
         //Return to title
 
-
+//==================================================================================
+    //Prompt Handling
+    if (guiComponents.isPromptActive()) {
+        guiComponents.drawPrompt(font)
+    }
 }
 //==================================================================================
 

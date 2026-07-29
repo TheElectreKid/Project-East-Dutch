@@ -1,0 +1,34 @@
+//====================================================================
+form.js
+//====================================================================
+import r from 'raylib'
+import { textureLoader } from '../texture.js'
+import { guiComponents } from "../guiComponents.js"
+import { gameState } from "../gameState.js"
+
+
+function draw (gameState, font) {
+
+}
+
+export { draw }
+//====================================================================
+
+
+
+//====================================================================
+logic.js
+//====================================================================
+import { inputHandler } from '../input/inputHandler.js'
+import { audioManager } from '../audio.js'
+import { transitionStateTo } from '../gameState.js'
+import { guiComponents } from '../guiComponents.js'
+import { playerCurrent } from '../player.js'
+import { gameState } from '../gameState.js'
+
+function update(gameState) {
+
+
+}
+
+export { update }
