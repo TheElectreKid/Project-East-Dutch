@@ -7,7 +7,10 @@ saveDisplay.handleSaveDataNames()
 
 function draw(gameState, font) {
     r.DrawTextEx(font, "SAVE SELECT", { x: 100, y: 160 }, 16, 2, r.RAYWHITE)
-
+    r.DrawTextEx(font, "Move Sel: Arrow Keys", {x: 10, y: 430}, 10, 2, r.RAYWHITE)
+    r.DrawTextEx(font, "Select: Enter", {x: 10, y: 445}, 10, 2, r.RAYWHITE)
+    r.DrawTextEx(font, "Back: Esc", {x: 10, y: 460}, 10, 2, r.RAYWHITE)
+    
     guiComponents.drawPanel(80, 200, 480, 110, {
         borderThickness: 3,
     })

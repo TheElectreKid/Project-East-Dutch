@@ -387,8 +387,57 @@ const guiComponents = {
             r.DrawTextEx(font, item, { x: currentItemX + selectorWidth + 8, y: groupCenterY }, fontSize, spacing, color)
             currentItemX += selectorWidth + 8 + itemWidths[i] + gap
         })
+    },
+    /**
+     * Draws a wrapped paragraph of text within a bounding box.
+     * Automatically wraps text into multiple lines when it exceeds the specified width.
+     *
+     * @param {string} text - The full text string to be wrapped and rendered.
+     * @param {number} x - The starting horizontal screen coordinate (left edge).
+     * @param {number} y - The starting vertical screen coordinate (top edge).
+     * @param {number} width - The maximum allowable width of the text box before wrapping.
+     * @param {object} font - The Raylib font object used for rendering.
+     * @param {object} [options={}] - Optional styling configurations.
+     * @param {number} [options.fontSize=13] - The size of the font in pixels.
+     * @param {number} [options.spacing=2] - The horizontal spacing between characters.
+     * @param {object} [options.textColor=r.WHITE] - The Raylib color object for the text.
+     * @returns {void}
+     */
+    drawParagraphBox(text, x, y, width, font, options = {}) {
+    //Its a miracle I managed to code this block mostly by myself,
+    //with some A.I assistance not full on try coding it yourself. 
+    //Though I FAFO'd the last parts of making this whole block 
+    //of code. But it kinda works! Ahahahaha!
+        const {            
+            fontSize = 13,
+            spacing = 2,
+            textColor = r.WHITE,
+        } = options
+        let currentY = y
+
+        const wordList = text.split(" ")
+        let testLine = ""
+        
+        let curWordIndex = 0
+        const printLim = wordList.length  //Number to limit the printing according to the length of the array
+
+        for (const word of wordList) {           
+            if (r.MeasureText(testLine + word, fontSize) <= width) {
+                testLine = testLine + word + " "
+                
+            }
+            else {
+                //r.DrawTextEx(font, testLine, {x: x, y: currentY + y}, fontSize, spacing, textColor)
+                currentY = currentY + fontSize + 2
+                testLine = word + " "
+            }
+            r.DrawTextEx(font, testLine, {x: x, y: currentY}, fontSize, spacing, textColor)
+            if (curWordIndex === printLim -1) {
+                break
+            }     
+            curWordIndex++
+        }
     }
-    
 }
 
 export { guiComponents }

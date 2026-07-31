@@ -4,23 +4,35 @@ import { playerCurrent } from './player.js'
 //Initialize Supply Shop
 //============================================================================================
 const supplyItemData = {
-    food:   { id: 1, unit: "kg",       cost: 2,  description: "Hardtack, dried meats, and all sorts. Enough to keep the crew satiated." },
-    water:  { id: 2, unit: "gallon",   cost: 1,  description: "Fresh water, barrels sealed tight. A crew without it won't last a week." },
-    rope:   { id: 3, unit: "meter",    cost: 3,  description: "Coiled hemp rope. Repairs, rigging, securing cargo — you'll use more than you think." },
-    wood:   { id: 4, unit: "kg",       cost: 2,  description: "Timber planks for patching hulls and broken masts. Dead weight until you desperately need it." },
-    canvas: { id: 5, unit: "sq-meter", cost: 6,  description: "Sailcloth. When the wind tears your rigging apart, this is what stands between you and drifting." },
+    Food:   { id: 0, unit: "kg",       cost: 2,  description: "Hardtack, dried meats, and all sorts. Enough to keep the crew satiated." },
+    Water:  { id: 1, unit: "gallon",   cost: 1,  description: "Fresh water, barrels sealed tight. A crew without it won't last a week." },
+    Rope:   { id: 2, unit: "meter",    cost: 3,  description: "Coiled hemp rope. Repairs, rigging, securing cargo — you'll use more than you think." },
+    Wood:   { id: 3, unit: "kg",       cost: 2,  description: "Timber planks for patching hulls and broken masts. Dead weight until you desperately need it." },
+    Canvas: { id: 4, unit: "sq-meter", cost: 6,  description: "Sailcloth. When the wind tears your rigging apart, this is what stands between you and drifting." },
     //Consider moving the data above to a .json file in a future refactor once it reaches more than ten items.
     //Move the method below somewhere else once you do.
+}
+
+const supplyShop = {
+    shopList: [],
 
     //Use when you need the ID for item logic
     lookupItemID(item) {
         const itemData = supplyItemData[item]
         if (!itemData) return undefined
         return itemData.id
-    }
-}
+    },
 
-const supplyShop = {
+    fillShopList() {
+        this.shopList = []
+        for (let itemName in supplyItemData) {
+            if (supplyItemData.hasOwnProperty(itemName)) {
+                this.shopList.push(itemName) 
+            }
+        }
+        return this.shopList
+    },
+
     purchase(item, quantity) {
         if (!item) {
             return "No item selected!"
@@ -63,7 +75,8 @@ const supplyShop = {
 
         return "Item(s) sold!"
 
-    }
+    },
+
 }
 
 export { supplyShop, supplyItemData }

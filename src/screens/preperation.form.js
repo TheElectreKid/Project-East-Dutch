@@ -24,6 +24,9 @@ function draw(gameState, font) {
 //==================================================================================
 function mainFormRender(font) {
     textureLoader.drawBackground("bg1")
+    r.DrawTextEx(font, "Move Sel: Arrow Keys", {x: 10, y: 430}, 10, 2, r.RAYWHITE)
+    r.DrawTextEx(font, "Select: Enter", {x: 10, y: 445}, 10, 2, r.RAYWHITE)
+    r.DrawTextEx(font, "Back: Esc", {x: 10, y: 460}, 10, 2, r.RAYWHITE)
 
     //Preperation Menu
     if (gameState.current === "PREPARATION") {

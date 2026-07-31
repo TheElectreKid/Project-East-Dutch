@@ -139,7 +139,7 @@ function handlePromptInput(gameState) {
             }
         }
 
-        if (answer === "no") {
+        if (answer === "no" || inputHandler.isBack()) {
             console.log("Prompt dismissed")
             audioManager.playCancelSound()
             guiComponents.closePrompt()
@@ -155,7 +155,7 @@ function handlePromptInput(gameState) {
 
         }
 
-        if (answer === "no") {
+        if (answer === "no" || inputHandler.isBack()) {
             console.log("Prompt dismissed")
             audioManager.playCancelSound()
             guiComponents.closePrompt()

@@ -9,7 +9,7 @@ import { update as updateSupplyShop} from './screens/shop.logic.js'
 
 
 const gameState = {
-    current: "TITLE_SCREEN",
+    current: "SUPPLY_SHOP",
     previous: null,
     // Valid game states:
     // TITLE_SCREEN      — the opening screen
