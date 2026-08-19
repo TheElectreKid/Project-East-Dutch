@@ -11,6 +11,7 @@ const audioManager = {
         this.confirmSound = r.LoadSound(`${AUDIO}/confirm.wav`)
         this.cancelSound = r.LoadSound(`${AUDIO}/cancel.wav`)
         this.chimeSound = r.LoadSound(`${AUDIO}/chime.wav`)
+        this.purchaseSound = r.LoadSound(`${AUDIO}/coins.mp3`)
         
         //Will add the rest of the sounds here
         console.log("Audio Manager locked and loaded!")
@@ -31,6 +32,10 @@ const audioManager = {
 
     playChimeSound() {
         r.PlaySound(this.chimeSound)
+    },
+
+    playCoinSound() {
+        r.PlaySound(this.purchaseSound)
     },
     
    stopSound(soundName) {

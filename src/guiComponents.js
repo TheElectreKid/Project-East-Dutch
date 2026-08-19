@@ -1,6 +1,7 @@
 import r from 'raylib'
 import { audioManager } from './audio.js'
 import { inputHandler } from './input/inputHandler.js'
+import { text } from 'express'
 
 const _prompt = {
     active: false,
@@ -278,6 +279,66 @@ const guiComponents = {
         r.DrawTextEx(font, yesText, { x: yesX, y: optionY }, fontSize, spacing, _prompt.selectedIndex === 0 ? selectedColor : textColor)
         r.DrawTextEx(font, noText, { x: noX, y: optionY }, fontSize, spacing, _prompt.selectedIndex === 1 ? selectedColor : textColor)
     },
+    /**
+     * Draws the currently active prompt on screen.
+     * Must call showPrompt() first. Centered on screen.
+     * @param {object} font - Raylib font object
+     * @param {number} width - Width of the prompt in pixels
+     * @param {number} height - Height of the prompt in pixels
+     * @param {object} [position={}] - Position of the prompt 
+     * @param {number} [position.x] - x-axis of the prompt's position
+     * @param {number} [position.y] - y-axis of the prompt's position
+     * @param {object} [options={}]
+     * @param {number} [options.fontSize=14] - Font size in pixels
+     * @param {number} [options.spacing=2] - Letter spacing
+     * @param {object} [options.textColor=r.WHITE] - Text color
+     * @param {number} [options.borderThickness=3] - Border thickness in pixels
+     * @param {string} [options.selector=">"] - Selector character(s)
+     * @param {object} [options.selectedColor=r.YELLOW] - Color for the selected option
+     */
+    drawPromptEx(font, width, height, position = {}, options = {}) {
+        const {
+            fontSize = 13,
+            spacing = 2,
+            textColor = r.WHITE,
+            borderThickness = 3,
+            selector = ">",
+            selectedColor = r.YELLOW,
+        } = options
+
+        const {
+            x = (this.screenWidth - width) / 2,
+            y = (this.screenHeight - height) / 2            
+        } = position
+
+        this.drawPanel(x, y, width, height, { borderThickness })
+
+        const msgWidth = r.MeasureTextEx(font, _prompt.message, fontSize, spacing).x
+        const msgX = x + (width - msgWidth) / 2
+        r.DrawTextEx(font, _prompt.message, { x: msgX, y: y + 18 }, fontSize, spacing, textColor)
+
+        const yesText = "YES"
+        const noText = "NO"
+        const yesWidth = r.MeasureTextEx(font, yesText, fontSize, spacing).x
+        const noWidth = r.MeasureTextEx(font, noText, fontSize, spacing).x
+        const selectorWidth = r.MeasureTextEx(font, selector, fontSize, spacing).x
+        const gap = 60
+        const groupWidth = selectorWidth + 8 + yesWidth + gap + selectorWidth + 8 + noWidth
+        const groupX = x + (width - groupWidth) / 2
+        const optionY = y + 68
+
+        const yesX = groupX + selectorWidth + 8
+        const noX = yesX + yesWidth + gap + selectorWidth + 8
+
+        if (_prompt.selectedIndex === 0) {
+            r.DrawTextEx(font, selector, { x: groupX, y: optionY }, fontSize, spacing, selectedColor)
+        } else {
+            r.DrawTextEx(font, selector, { x: yesX + yesWidth + gap, y: optionY }, fontSize, spacing, selectedColor)
+        }
+
+        r.DrawTextEx(font, yesText, { x: yesX, y: optionY }, fontSize, spacing, _prompt.selectedIndex === 0 ? selectedColor : textColor)
+        r.DrawTextEx(font, noText, { x: noX, y: optionY }, fontSize, spacing, _prompt.selectedIndex === 1 ? selectedColor : textColor)
+    },
 
     /**
      * Displays a pop-up with the given message
@@ -404,40 +465,31 @@ const guiComponents = {
      * @returns {void}
      */
     drawParagraphBox(text, x, y, width, font, options = {}) {
-    //Its a miracle I managed to code this block mostly by myself,
-    //with some A.I assistance not full on try coding it yourself. 
-    //Though I FAFO'd the last parts of making this whole block 
-    //of code. But it kinda works! Ahahahaha!
         const {            
             fontSize = 13,
             spacing = 2,
             textColor = r.WHITE,
         } = options
-        let currentY = y
-
-        const wordList = text.split(" ")
-        let testLine = ""
         
-        let curWordIndex = 0
-        const printLim = wordList.length  //Number to limit the printing according to the length of the array
+        const wordList = text.split(" ")
 
+        let currentY = y
+        let testLine = ""
+        let curWordIndex = 0
+        
         for (const word of wordList) {           
-            if (r.MeasureText(testLine + word, fontSize) <= width) {
+            if (r.MeasureText(testLine + word, fontSize/2) <= width) {
                 testLine = testLine + word + " "
-                
             }
             else {
-                //r.DrawTextEx(font, testLine, {x: x, y: currentY + y}, fontSize, spacing, textColor)
+                r.DrawTextEx(font, testLine, {x, y: currentY}, fontSize, spacing, textColor)
                 currentY = currentY + fontSize + 2
                 testLine = word + " "
             }
-            r.DrawTextEx(font, testLine, {x: x, y: currentY}, fontSize, spacing, textColor)
-            if (curWordIndex === printLim -1) {
-                break
-            }     
-            curWordIndex++
         }
-    }
+        r.DrawTextEx(font, testLine, {x, y: currentY}, fontSize, spacing, textColor) // flush last line
+    },
+
 }
 
 export { guiComponents }

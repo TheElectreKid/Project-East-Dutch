@@ -1,4 +1,6 @@
 Implementation To-Do-List:
+    - Loading the
+
     - write preperation form and logic
         - Write the menus and its submenus, dont store state as global. Keep it local inside logic
         - Use the main files outside the screens folder

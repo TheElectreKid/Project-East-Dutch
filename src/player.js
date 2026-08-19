@@ -7,9 +7,11 @@ import { SAVE_DIR, getSavePath } from './paths.js'
 const playerNew = {
     newPlayerSave(saveSlot) {
         try {
-            const newPlayerTemplate = JSON.stringify({
+            const newPlayerTemplate = JSON.stringify(
+            {
                 name: "",
                 money: 10000,
+                inventory: {},
                 ship: "",
                 food: 0,
                 water: 0,
@@ -18,7 +20,8 @@ const playerNew = {
                 canvas: 0,
                 deckhands: [],
                 //lastModified: ""
-            })
+            }
+        )
             fs.mkdirSync(SAVE_DIR, { recursive: true })
             fs.writeFileSync(getSavePath(saveSlot), newPlayerTemplate, 'utf-8')
         }

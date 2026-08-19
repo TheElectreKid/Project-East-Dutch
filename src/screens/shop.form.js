@@ -2,7 +2,7 @@ import r from 'raylib'
 import { textureLoader } from '../texture.js'
 import { guiComponents } from "../guiComponents.js"
 import { gameState } from "../gameState.js"
-import { shopModeSelect, shopModeSelectIndex, shopMode, shopList, playerMoney, shopListIndex} from './shop.logic.js'
+import { shopModeSelect, shopModeSelectIndex, shopMode, shopNameList, playerMoney, shopListIndex, itemCurDesc, numSel} from './shop.logic.js'
 
 function draw (gameState, font) {
 //Loading Screen Drawing! Use as boilerplate. NEEDS gameState object!
@@ -41,26 +41,23 @@ function mainFormRender(font) {
 
 //==================================================================================
     //BUY MENU
-if (shopMode === "BUY_MODE") {
-    guiComponents.drawPanel(50, 80, 300, 340)
-    guiComponents.drawPanel(360, 320, 240, 100)
-    guiComponents.drawPanel(360, 80, 240, 228)
+if (shopMode === "BUY_MODE" || shopMode === "BUY_PROMPT" || shopMode === "POST_BUY") {
+    guiComponents.drawPanel(50, 80, 300, 340) //List Box
+    guiComponents.drawPanel(360, 80, 240, 340) //Description Box
 
-
-    guiComponents.drawParagraphBox("This is a paragraph, it's a miracle I even managed to even make this work even though its mostly fuck around and find out.", 
+    guiComponents.drawParagraphBox(itemCurDesc, 
         380,       
         100,        
         80,          
         font,  
         {
-            fontSize: 12,
+            fontSize: 10,
             spacing: 2,
             textColor: r.WHITE
         }
     )
 
-
-    guiComponents.drawMenuList(shopList, shopListIndex, 60, 100, 20, font, { 
+    guiComponents.drawMenuList(shopNameList, shopListIndex, 60, 100, 20, font, { 
             fontSize: 14,
             selectedColor: r.YELLOW,
             selector: ">"
@@ -68,14 +65,32 @@ if (shopMode === "BUY_MODE") {
     )
 }
 
+if (shopMode === "BUY_PROMPT" || shopMode === "POST_BUY") {
+    guiComponents.drawPanel(380, 200, 200, 100)
+    r.DrawTextEx(font, "How many?", {x: 410, y: 220}, 14, 2, r.RAYWHITE)
+
+    if (numSel > 9) {
+        r.DrawTextEx(font, String(numSel), {x: 460, y: 260}, 16, 2, r.RAYWHITE)
+    }
+    else {
+        r.DrawTextEx(font, String(numSel), {x: 470, y: 260}, 16, 2, r.RAYWHITE)
+    }
+    
+}
+
 //==================================================================================
     //SELL MENU
-if (shopMode === "SELL_MODE") {
-    guiComponents.drawPanel(50, 80, 300, 340)
-    guiComponents.drawPanel(360, 320, 240, 100)
-    guiComponents.drawPanel(360, 80, 240, 228)
+if (shopMode === "SELL_MODE" || shopMode === "SELL_PROMPT") {
+    guiComponents.drawPanel(50, 80, 300, 340) //List Box
+    guiComponents.drawPanel(360, 80, 240, 340) //Description Box
 
+}
+//==================================================================================
+if (shopMode === "POST_BUY") {
+    if (guiComponents.isPromptActive()) {
 
+        guiComponents.drawPromptEx(font, 280, 110, {x: 340, y: 320})
+    }
 }
 //==================================================================================
     r.DrawTextEx(font, "Move Sel: Arrow Keys", {x: 10, y: 430}, 10, 2, r.RAYWHITE)

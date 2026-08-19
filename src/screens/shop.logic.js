@@ -9,29 +9,33 @@ import { supplyItemData, supplyShop } from '../supply.js'
 
 playerCurrent.readPlayerSave(0)
 let playerMoney = playerCurrent.loadedPlayerData.money
-console.log(playerMoney)
 
+let prevShopMode = null
 let shopMode = null
 let shopModeSelect = ["Buy", "Sell"]
 let shopModeSelectIndex = 0
 
-let shopList = []
+let shopList = supplyShop.fillShopList()
+let shopNameList = supplyShop.fillShopList().map(item => item.name)
 let shopListIndex = 0
 
+let itemSel = null
+let itemCurDesc = ""
 
+let numSel = 0
 
 function update(gameState) {
 //=================================================================================
 //Loading Screen
 if (gameState.loadingScreen) {
     gameState.nowLoading()
+} else if (shopMode === null) {
+    shopMode = "NONE"
 }
-//=================================================================================
-
 //==================================================================================
 //Input Handling at shopMode === null
 //==================================================================================
-if (shopMode === null) {
+if (shopMode === "NONE") {
     if (inputHandler.isLeft()) {
     shopModeSelectIndex = Math.max(0,shopModeSelectIndex - 1)
         audioManager.playSelectSound()
@@ -43,6 +47,8 @@ if (shopMode === null) {
     if (inputHandler.isBack()) {
         gameState.resetLoadingScreen()
         audioManager.playConfirmSound()
+        shopModeSelectIndex = 0
+        shopMode = null
         transitionStateTo(gameState, "PREPARATION")
     }
     if (shopModeSelectIndex === 0) {
@@ -50,6 +56,7 @@ if (shopMode === null) {
             audioManager.playConfirmSound()
             shopMode = "BUY_MODE"
             shopListIndex = 0
+            return
         }
     }
     if (shopModeSelectIndex === 1) {
@@ -57,44 +64,114 @@ if (shopMode === null) {
             audioManager.playConfirmSound()
             shopMode = "SELL_MODE" 
             shopListIndex = 0
+            return
         }    
     }
 }
-
+//==================================================================================
 if (shopMode === "BUY_MODE") {
-    shopList = supplyShop.fillShopList()
+    itemSel = shopList[shopListIndex]     
+    itemCurDesc = itemSel.description
+
     //==================================================================================
     //Input Handling at shopMode === BUY_MODE
     //==================================================================================
     if (inputHandler.isBack())  {
         audioManager.playCancelSound() 
-        shopMode = null
+        shopMode = "NONE"
     }
-    if(inputHandler.isUp()) {
+    if (inputHandler.isUp()) {
         audioManager.playSelectSound()
         shopListIndex = Math.max(0, shopListIndex - 1)
     }
-    if(inputHandler.isDown()) {
+    if (inputHandler.isDown()) {
         audioManager.playSelectSound()
         shopListIndex = Math.min(shopList.length - 1, shopListIndex + 1)
     }
-    //==================================================================================
-
-
+    if (inputHandler.isConfirm()) {
+        audioManager.playConfirmSound()
+        prevShopMode = "BUY_MODE"
+        shopMode = "BUY_PROMPT"
+        return
+    }
 
 }
-
+//==================================================================================
 if (shopMode === "SELL_MODE") {
     //==================================================================================
     //Input Handling at shopMode === SELL_MODE
     //==================================================================================
     if (inputHandler.isBack())  {
         audioManager.playCancelSound()
-        shopMode = null
+        shopMode = "NONE"
     }
+}
+
+
+//=================================================================================
+if (shopMode === "BUY_PROMPT") {
+    if (inputHandler.isBack()) {
+        audioManager.playCancelSound()
+        numSel = 0
+        shopMode = prevShopMode
+    }
+
+    if (inputHandler.isLeft()) {
+        audioManager.playSelectSound()
+        numSel = numSel - 1
+        if (numSel < 0) {
+            numSel = 99
+        }
+   
+    }
+
+    if (inputHandler.isRight()) {
+        audioManager.playSelectSound()
+        numSel = numSel + 1
+        if (numSel > 99) {
+            numSel = 0
+        }
+    }
+
+    if (inputHandler.isConfirm()) {
+        audioManager.playConfirmSound()
+        shopMode = "POST_BUY"
+        guiComponents.showPrompt(`Are you sure?`)
+        return
+    }
+}  
+//==================================================================================
+if (shopMode === "POST_BUY") {
+    const answer = guiComponents.updatePrompt()
+    if (guiComponents.isPromptActive) {
+        if (answer === "yes") {
+            supplyShop.purchase(shopNameList[shopListIndex], numSel)
+            playerMoney = playerCurrent.loadedPlayerData.money
+            playerCurrent.writePlayerSave(gameState.selectedSaveSlot)
+
+
+            shopMode = "BUY_MODE"
+            numSel = 0
+            audioManager.playCoinSound()
+            guiComponents.closePrompt()
+        }
+        if (answer === "no" || inputHandler.isBack()) {
+            audioManager.playCancelSound()
+            shopMode = "BUY_MODE"
+            numSel = 0
+            guiComponents.closePrompt()
+        }
+    }
+}
+//==================================================================================
+if (shopMode === "POST_SELL") {
+
+
+
+
 
 }
 //==================================================================================
 }
 
-export { update, shopModeSelect, shopModeSelectIndex, shopMode, shopList, playerMoney, shopListIndex}
+export { update, shopModeSelect, shopModeSelectIndex, shopMode, shopNameList, playerMoney, shopListIndex, itemCurDesc, numSel}

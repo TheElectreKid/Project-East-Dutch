@@ -6,10 +6,8 @@ import { update as updatePreparation } from './screens/preparation.logic.js'
 import { update as updateVoyage } from './screens/voyage.logic.js'
 import { update as updateSupplyShop} from './screens/shop.logic.js'
 
-
-
 const gameState = {
-    current: "SUPPLY_SHOP",
+    current: "TITLE_SCREEN",
     previous: null,
     // Valid game states:
     // TITLE_SCREEN      — the opening screen
