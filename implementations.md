@@ -1,5 +1,11 @@
 Implementation To-Do-List:
-    - Loading the
+    - Selling function, NOT DONE YET!
+
+    - What's missing:
+        - Selling function
+        - Qty display
+        - consider adding a proper price display too by using the master list and drawing a second list
+          beside the name list and uses the same index
 
     - write preperation form and logic
         - Write the menus and its submenus, dont store state as global. Keep it local inside logic

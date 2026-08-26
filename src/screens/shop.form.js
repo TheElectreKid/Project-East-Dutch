@@ -2,7 +2,8 @@ import r from 'raylib'
 import { textureLoader } from '../texture.js'
 import { guiComponents } from "../guiComponents.js"
 import { gameState } from "../gameState.js"
-import { shopModeSelect, shopModeSelectIndex, shopMode, shopNameList, playerMoney, shopListIndex, itemCurDesc, numSel} from './shop.logic.js'
+import { shopModeSelect, shopModeSelectIndex, shopMode, shopNameList, sellNameList, 
+    sellQtyList, shopPriceList, playerMoney, shopListIndex, sellListIndex, itemCurDesc, numSel} from './shop.logic.js'
 
 function draw (gameState, font) {
 //Loading Screen Drawing! Use as boilerplate. NEEDS gameState object!
@@ -57,13 +58,26 @@ if (shopMode === "BUY_MODE" || shopMode === "BUY_PROMPT" || shopMode === "POST_B
         }
     )
 
-    guiComponents.drawMenuList(shopNameList, shopListIndex, 60, 100, 20, font, { 
+    r.DrawTextEx(font, "Item:", {x:80, y:100}, 14, 2, r.RAYWHITE)
+
+    r.DrawTextEx(font, "Cost:", {x:260, y:100}, 14, 2, r.RAYWHITE)
+
+    guiComponents.drawMenuList(shopNameList, shopListIndex, 60, 120, 20, font, { 
             fontSize: 14,
             selectedColor: r.YELLOW,
             selector: ">"
         }
     )
+
+    guiComponents.drawMenuList(shopPriceList, shopListIndex, 280, 120, 20, font, {
+        fontSize: 14,
+        selectedColor: r.YELLOW,
+        selector: ""
+        }
+    )
 }
+
+
 
 if (shopMode === "BUY_PROMPT" || shopMode === "POST_BUY") {
     guiComponents.drawPanel(380, 200, 200, 100)
@@ -84,6 +98,36 @@ if (shopMode === "SELL_MODE" || shopMode === "SELL_PROMPT") {
     guiComponents.drawPanel(50, 80, 300, 340) //List Box
     guiComponents.drawPanel(360, 80, 240, 340) //Description Box
 
+    guiComponents.drawParagraphBox(itemCurDesc, 
+        380,       
+        100,        
+        80,          
+        font,  
+        {
+            fontSize: 10,
+            spacing: 2,
+            textColor: r.WHITE
+        }
+    )
+
+    r.DrawTextEx(font, "Item:", {x:80, y:100}, 14, 2, r.RAYWHITE)
+
+    r.DrawTextEx(font, "Qty:", {x:270, y:100}, 14, 2, r.RAYWHITE)
+
+    guiComponents.drawMenuList(sellNameList, sellListIndex, 60, 120, 20, font, { 
+            fontSize: 14,
+            selectedColor: r.YELLOW,
+            selector: ">"
+        }
+    )
+
+    guiComponents.drawMenuList(sellQtyList, sellListIndex, 280, 120, 20, font, {
+        fontSize: 14,
+        selectedColor: r.YELLOW,
+        selector: ""
+        }
+    )
+
 }
 //==================================================================================
 if (shopMode === "POST_BUY") {
@@ -92,6 +136,18 @@ if (shopMode === "POST_BUY") {
         guiComponents.drawPromptEx(font, 280, 110, {x: 340, y: 320})
     }
 }
+
+
+if (guiComponents.isPopUpActive()) {
+    guiComponents.drawPopUp(font, {
+        fontSize: 13,
+        textColor: r.WHITE,
+        borderThickness: 3
+    });
+
+}
+
+
 //==================================================================================
     r.DrawTextEx(font, "Move Sel: Arrow Keys", {x: 10, y: 430}, 10, 2, r.RAYWHITE)
     r.DrawTextEx(font, "Select: Enter", {x: 10, y: 445}, 10, 2, r.RAYWHITE)

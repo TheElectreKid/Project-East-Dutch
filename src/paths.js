@@ -22,4 +22,4 @@ function getSavePath(saveSlot) {
     return path.join(SAVE_DIR, `save_${saveSlot}.json`)
 }
 
-export { getSavePath, SAVE_DIR, CREWNAME_FILE, COMMISSIONS_FILE, ASSETS, FONTS, TEXTURES, AUDIO, INPUT }
+export { getSavePath, SAVE_DIR, CREWNAME_FILE, COMMISSIONS_FILE, ASSETS, FONTS, TEXTURES, AUDIO, INPUT, GAME_DATA}

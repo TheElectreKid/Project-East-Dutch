@@ -5,10 +5,11 @@ import { guiComponents } from '../guiComponents.js'
 import { playerCurrent } from '../player.js'
 import { gameState } from '../gameState.js'
 
-import { supplyItemData, supplyShop } from '../supply.js'
+import { supplyItemData, supplyShop, playerInventory } from '../supply.js'
 
-playerCurrent.readPlayerSave(0)
-let playerMoney = playerCurrent.loadedPlayerData.money
+const masterTable = supplyShop.readMasterTable()
+
+let playerMoney = null
 
 let prevShopMode = null
 let shopMode = null
@@ -16,14 +17,46 @@ let shopModeSelect = ["Buy", "Sell"]
 let shopModeSelectIndex = 0
 
 let shopList = supplyShop.fillShopList()
-let shopNameList = supplyShop.fillShopList().map(item => item.name)
+let shopNameList = shopList.map(item => item.name)
+let shopPriceList = shopList.map(item => String(item.cost))
 let shopListIndex = 0
+
+let sellList = []
+let sellNameList = []
+let sellQtyList = []
+let sellListIndex = 0
 
 let itemSel = null
 let itemCurDesc = ""
 
 let numSel = 0
 
+//=================================================================================
+function refreshSellInventory() {
+    //Initialize Inventory for selling after loading the screen
+    supplyShop.fillInventoryList()    
+    sellList = Object.entries(playerCurrent.loadedPlayerData.inventory).map(([id, quantity]) => {
+        const found = Object.values(masterTable).find(entry => entry.id === parseInt(id))
+        if (found) {
+            return {
+                name: found.name,
+                description: found.description,
+                quantity: quantity
+            }
+        }
+        return "Unknown"
+    })
+    
+    sellNameList = sellList.map(item => item.name)
+    sellQtyList = sellList.map(item => String(item.quantity))
+
+}
+//=================================================================================
+
+
+
+//=================================================================================
+//=================================================================================
 function update(gameState) {
 //=================================================================================
 //Loading Screen
@@ -31,6 +64,7 @@ if (gameState.loadingScreen) {
     gameState.nowLoading()
 } else if (shopMode === null) {
     shopMode = "NONE"
+    playerMoney = playerCurrent.loadedPlayerData.money
 }
 //==================================================================================
 //Input Handling at shopMode === null
@@ -62,6 +96,15 @@ if (shopMode === "NONE") {
     if (shopModeSelectIndex === 1) {
         if (inputHandler.isConfirm()) {
             audioManager.playConfirmSound()
+            refreshSellInventory()
+
+            if (sellList.length === 0) {
+                    guiComponents.showPopUp("Your inventory is empty!")
+                    audioManager.playCancelSound()
+                    shopMode = "INVENTORY_EMPTY"
+                    return
+                }
+
             shopMode = "SELL_MODE" 
             shopListIndex = 0
             return
@@ -70,7 +113,7 @@ if (shopMode === "NONE") {
 }
 //==================================================================================
 if (shopMode === "BUY_MODE") {
-    itemSel = shopList[shopListIndex]     
+    itemSel = shopList[shopListIndex]
     itemCurDesc = itemSel.description
 
     //==================================================================================
@@ -98,12 +141,29 @@ if (shopMode === "BUY_MODE") {
 }
 //==================================================================================
 if (shopMode === "SELL_MODE") {
+    if (sellList.length === 0) {
+        guiComponents.showPopUp("Your inventory is empty!")
+        audioManager.playCancelSound()
+        shopMode = "INVENTORY_EMPTY"
+    }
+
+    itemSel = sellList[sellListIndex]
+    itemCurDesc = itemSel.description 
+
     //==================================================================================
     //Input Handling at shopMode === SELL_MODE
     //==================================================================================
     if (inputHandler.isBack())  {
         audioManager.playCancelSound()
         shopMode = "NONE"
+    }
+    if (inputHandler.isUp()) {
+        audioManager.playSelectSound()
+        sellListIndex = Math.max(0, sellListIndex - 1)
+    }
+    if (inputHandler.isDown()) {
+        audioManager.playSelectSound()
+        sellListIndex = Math.min(sellList.length - 1, sellListIndex + 1)
     }
 }
 
@@ -172,6 +232,18 @@ if (shopMode === "POST_SELL") {
 
 }
 //==================================================================================
+//==================================================================================
+if (shopMode === "INVENTORY_EMPTY") {
+    if (inputHandler.isConfirm() || inputHandler.isBack()) {
+        guiComponents.closePopUp()
+        audioManager.playConfirmSound()
+        shopMode = "NONE"
+    }
 }
 
-export { update, shopModeSelect, shopModeSelectIndex, shopMode, shopNameList, playerMoney, shopListIndex, itemCurDesc, numSel}
+
+
+}
+
+export { update, shopModeSelect, shopModeSelectIndex, shopMode, shopNameList, sellNameList, 
+    sellQtyList, shopPriceList, playerMoney, shopListIndex, sellListIndex, itemCurDesc, numSel}
