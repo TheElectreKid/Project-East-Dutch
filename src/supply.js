@@ -81,8 +81,6 @@ const supplyShop = {
         //Subtracts the player's money
         playerCurrent.loadedPlayerData.money -= totalCostWhenPurchase
 
-        let itemPurchased = {}
-
         if (playerCurrent.loadedPlayerData.inventory[itemPurchasedID]) {
             playerCurrent.loadedPlayerData.inventory[itemPurchasedID] += quantity
         } else {
@@ -99,20 +97,24 @@ const supplyShop = {
         if (!quantity) {
             return "No quantity selected!"
         }
-        if (playerCurrent.loadedPlayerData[item] < quantity) {
-            return "You don't have the items!"
+
+        const itemData = Object.values(supplyItemData).find(objItem => objItem.name === item)
+
+        const itemSellID = itemData.id
+        const itemSellCost = Math.floor(itemData.cost * 0.80)
+        const totalProfitWhenSold = quantity * itemSellCost     
+
+        if (playerCurrent.loadedPlayerData.inventory[itemSellID] <= quantity) {
+            delete playerCurrent.loadedPlayerData.inventory[itemSellID]
+        } else {
+            playerCurrent.loadedPlayerData.inventory[itemSellID] -= quantity
         }
 
-        const totalProfitWhenSold = quantity * Math.round(supplyItemData[item].cost * 0.80)
+        
 
-        //May add a code to limit selling at some point by introducing limited money to the Supply Shop. But
-        //for now, leave it at infinite selling
-
-        playerCurrent.loadedPlayerData[item] -= quantity
         playerCurrent.loadedPlayerData.money += totalProfitWhenSold
 
         return "Item(s) sold!"
-
     },
 
 }

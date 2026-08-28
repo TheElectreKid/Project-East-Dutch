@@ -4,7 +4,7 @@
     "name": "Food",
     "unit": "kg",
     "cost": 2,
-    "description": "Hardtack, dried meats, and all sorts. Enough to keep the crew satiated. Costs 2G per kilo",
+    "description": "Hardtack, dried meats, and all sorts. Enough to keep the crew satiated.",
     "shopItem": true
   },
   "item1": {
@@ -12,7 +12,7 @@
     "name": "Water",
     "unit": "gallon",
     "cost": 1,
-    "description": "Fresh water, barrels sealed tight. A crew without it won't last a week. Costs a G per gallon",
+    "description": "Fresh water, barrels sealed tight. A crew without it won't last a week.",
     "shopItem": true
   },
   "item2": {
@@ -20,7 +20,7 @@
     "name": "Rope",
     "unit": "meter",
     "cost": 3,
-    "description": "Coiled hemp rope. Repairs, rigging, securing cargo, you'll use more than you think. Costs 3Gs a metre",
+    "description": "Coiled hemp rope. Repairs, rigging, securing cargo, you'll use more than you think.",
     "shopItem": true
   },
   "item3": {
@@ -28,7 +28,7 @@
     "name": "Wood",
     "unit": "kg",
     "cost": 2,
-    "description": "Timber planks for patching hulls and broken masts. Dead weight until you desperately need it. Costs 2Gs per kilo",
+    "description": "Timber planks for patching hulls and broken masts. Dead weight until you desperately need it.",
     "shopItem": true
   },
   "item4": {
@@ -36,7 +36,7 @@
     "name": "Canvas",
     "unit": "sq-meter",
     "cost": 6,
-    "description": "Sailcloth. When the wind tears your rigging apart, this is what stands between you and drifting. Costs 6G every square-metre",
+    "description": "Sailcloth. When the wind tears your rigging apart, this is what stands between you and drifting.",
     "shopItem": true
   },
   "item5": {
@@ -44,7 +44,7 @@
     "name": "Rum",
     "unit": "gallon",
     "cost": 3,
-    "description": "Cheap, high-proof Caribbean liquor. Essential for masking the rot of stale water and keeping mutiny at bay. Costs 3G per gallon",
+    "description": "Cheap, high-proof Caribbean liquor. Essential for masking the rot of stale water and keeping mutiny at bay.",
     "shopItem": true
   },
   "item6": {
@@ -52,7 +52,7 @@
     "name": "Black Powder",
     "unit": "kg",
     "cost": 12,
-    "description": "Black powder, kept bone dry. Expensive to stock, but your cannons are expensive ornaments without it. Costs 12Gs per kilo",
+    "description": "Black powder, kept bone dry. Expensive to stock, but your cannons are expensive ornaments without it.",
     "shopItem": true
   },
   "item7": {
@@ -60,7 +60,7 @@
     "name": "Iron Shot",
     "unit": "piece",
     "cost": 8,
-    "description": "Cast iron cannonballs. Heavy, costly, and single-use, but nothing convinces an enemy ship to surrender faster. Costs 8G a piece",
+    "description": "Cast iron cannonballs. Heavy, costly, and single-use, but nothing convinces an enemy ship to surrender faster.",
     "shopItem": true
   },
   "item8": {
@@ -68,7 +68,7 @@
     "name": "Medicine",
     "unit": "crate",
     "cost": 25,
-    "description": "Laudanum, citrus fruits, and surgical tools. Scurvy and infection kill far more sailors than cannon fire. A crate of medicines costs 25G",
+    "description": "Laudanum, citrus fruits, and surgical tools. Scurvy and infection kill far more sailors than cannon fire.",
     "shopItem": true
   },
   "item9": {
@@ -76,7 +76,7 @@
     "name": "Spices",
     "unit": "kg",
     "cost": 18,
-    "description": "Nutmeg, cloves, and pepper. Highly valuable luxury goods. Perfect for smuggling or selling at a massive premium in civilised ports. Costs 18G per kilo",
+    "description": "Nutmeg, cloves, and pepper. Highly valuable luxury goods. Perfect for smuggling or selling at a massive premium in civilised ports.",
     "shopItem": true
   },
   "item10": {
@@ -84,7 +84,7 @@
     "name": "Tobacco",
     "unit": "crate",
     "cost": 15,
-    "description": "Dried leaf crates. A premium luxury that calms the nerves. Can be traded to other captains or rationed to drastically boost crew morale. Costs 15G per crate",
+    "description": "Dried leaf crates. A premium luxury that calms the nerves. Can be traded to other captains or rationed to drastically boost crew morale.",
     "shopItem": true
   },
   "item11": {
@@ -92,7 +92,55 @@
     "name": "Instruments",
     "unit": "set",
     "cost": 40,
-    "description": "Brass sextants and marine chronometers. Delicate, incredibly expensive precision tools. Without them, you are sailing completely blind. A set costs 40G",
+    "description": "Brass sextants and marine chronometers. Delicate, incredibly expensive precision tools. Without them, you are sailing completely blind.",
     "shopItem": true
+  },
+  "item12": {
+    "id": 12,
+    "name": "Spanish Doubloons",
+    "unit": "pouch",
+    "cost": 120,
+    "description": "Heavy, minted gold coins. Smells like blood and stolen empire. Merchants will look the other way for these.",
+    "shopItem": false
+  },
+  "item13": {
+    "id": 13,
+    "name": "Silver Candlesticks",
+    "unit": "piece",
+    "cost": 35,
+    "description": "Fine, tarnished silverware looted from a captain's cabin or a wealthy estate. Purely decorative but fetches a decent price.",
+    "shopItem": false
+  },
+  "item14": {
+    "id": 14,
+    "name": "Silk Bolts",
+    "unit": "roll",
+    "cost": 75,
+    "description": "Exotic Eastern silk salvaged from a merchant galleon. Easily ruined by seawater, so sell it fast before it rots.",
+    "shopItem": false
+  },
+  "item15": {
+    "id": 15,
+    "name": "Scrap Brass & Iron",
+    "unit": "kg",
+    "cost": 4,
+    "description": "Torn hinges, broken spikes, and shattered fittings. Heavy junk salvaged from shipwrecks. Worth a tiny bit to local blacksmiths.",
+    "shopItem": false
+  },
+  "item16": {
+    "id": 16,
+    "name": "Golden Idol",
+    "unit": "piece",
+    "cost": 350,
+    "description": "A heavy, solid gold relic looted from uncharted island ruins. Local fences will pay a small fortune to take this cursed-looking thing off your hands.",
+    "shopItem": false
+  },
+  "item17": {
+    "id": 17,
+    "name": "Pocket Watch",
+    "unit": "piece",
+    "cost": 90,
+    "description": "An engraved silver pocket watch. Likely belonged to a wealthy naval officer who didn't survive the boarding action.",
+    "shopItem": false
   }
 }

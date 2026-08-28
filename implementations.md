@@ -3,9 +3,8 @@ Implementation To-Do-List:
 
     - What's missing:
         - Selling function
-        - Qty display
-        - consider adding a proper price display too by using the master list and drawing a second list
-          beside the name list and uses the same index
+        - During display of either list, there may be cases where there are so many items, it might overflow out of the render
+          think of a solution to fix that.
 
     - write preperation form and logic
         - Write the menus and its submenus, dont store state as global. Keep it local inside logic

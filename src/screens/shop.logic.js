@@ -106,7 +106,7 @@ if (shopMode === "NONE") {
                 }
 
             shopMode = "SELL_MODE" 
-            shopListIndex = 0
+            sellListIndex = 0
             return
         }    
     }
@@ -122,6 +122,7 @@ if (shopMode === "BUY_MODE") {
     if (inputHandler.isBack())  {
         audioManager.playCancelSound() 
         shopMode = "NONE"
+        shopListIndex = 0
     }
     if (inputHandler.isUp()) {
         audioManager.playSelectSound()
@@ -156,6 +157,7 @@ if (shopMode === "SELL_MODE") {
     if (inputHandler.isBack())  {
         audioManager.playCancelSound()
         shopMode = "NONE"
+        sellListIndex = 0
     }
     if (inputHandler.isUp()) {
         audioManager.playSelectSound()
@@ -164,6 +166,12 @@ if (shopMode === "SELL_MODE") {
     if (inputHandler.isDown()) {
         audioManager.playSelectSound()
         sellListIndex = Math.min(sellList.length - 1, sellListIndex + 1)
+    }
+    if (inputHandler.isConfirm()) {
+        audioManager.playConfirmSound()
+        prevShopMode = "SELL_MODE"
+        shopMode = "SELL_PROMPT"
+        return
     }
 }
 
@@ -200,6 +208,34 @@ if (shopMode === "BUY_PROMPT") {
         return
     }
 }  
+//=================================================================================
+if (shopMode === "SELL_PROMPT") {
+    if (inputHandler.isBack()) {
+        audioManager.playCancelSound()
+        numSel = 0
+        shopMode = prevShopMode
+    }
+    if (inputHandler.isLeft()) {
+        audioManager.playSelectSound()
+        numSel = numSel - 1
+        if (numSel < 0) {
+            numSel = sellList[sellListIndex].quantity
+        }
+    }
+    if (inputHandler.isRight()) {
+        audioManager.playSelectSound()
+        numSel = numSel + 1
+        if (numSel > sellList[sellListIndex].quantity) {
+            numSel = sellList[sellListIndex].quantity
+        }
+    }
+    if (inputHandler.isConfirm()) {
+        audioManager.playConfirmSound()
+        shopMode = "POST_SELL"
+        guiComponents.showPrompt(`Are you sure?`)
+        return
+    }
+}
 //==================================================================================
 if (shopMode === "POST_BUY") {
     const answer = guiComponents.updatePrompt()
@@ -208,8 +244,6 @@ if (shopMode === "POST_BUY") {
             supplyShop.purchase(shopNameList[shopListIndex], numSel)
             playerMoney = playerCurrent.loadedPlayerData.money
             playerCurrent.writePlayerSave(gameState.selectedSaveSlot)
-
-
             shopMode = "BUY_MODE"
             numSel = 0
             audioManager.playCoinSound()
@@ -225,11 +259,33 @@ if (shopMode === "POST_BUY") {
 }
 //==================================================================================
 if (shopMode === "POST_SELL") {
-
-
-
-
-
+    const answer = guiComponents.updatePrompt()
+    if (answer === "yes") {
+        supplyShop.sell(sellNameList[sellListIndex], numSel)
+        refreshSellInventory()
+        sellListIndex = Math.min(sellListIndex, sellList.length - 1)
+        playerMoney = playerCurrent.loadedPlayerData.money
+        playerCurrent.writePlayerSave(gameState.selectedSaveSlot)
+        if (Object.keys(playerCurrent.loadedPlayerData.inventory).length === 0) {
+            itemSel = null
+            itemCurDesc = ""
+            guiComponents.showPopUp("All items are sold")
+            audioManager.playCoinSound()
+            shopMode = "INVENTORY_EMPTY"
+            guiComponents.closePrompt()
+            return
+        }
+        shopMode = "SELL_MODE"
+        numSel = 0
+        audioManager.playCoinSound()
+        guiComponents.closePrompt()
+    }   
+    if (answer === "no" || inputHandler.isBack()) {
+        audioManager.playCancelSound()
+        shopMode = "SELL_MODE"
+        numSel = 0
+        guiComponents.closePrompt()
+    }
 }
 //==================================================================================
 //==================================================================================

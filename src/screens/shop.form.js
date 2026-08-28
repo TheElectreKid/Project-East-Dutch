@@ -76,9 +76,7 @@ if (shopMode === "BUY_MODE" || shopMode === "BUY_PROMPT" || shopMode === "POST_B
         }
     )
 }
-
-
-
+//==================================================================================
 if (shopMode === "BUY_PROMPT" || shopMode === "POST_BUY") {
     guiComponents.drawPanel(380, 200, 200, 100)
     r.DrawTextEx(font, "How many?", {x: 410, y: 220}, 14, 2, r.RAYWHITE)
@@ -91,10 +89,9 @@ if (shopMode === "BUY_PROMPT" || shopMode === "POST_BUY") {
     }
     
 }
-
 //==================================================================================
     //SELL MENU
-if (shopMode === "SELL_MODE" || shopMode === "SELL_PROMPT") {
+if (shopMode === "SELL_MODE" || shopMode === "SELL_PROMPT" || shopMode === "POST_SELL") {
     guiComponents.drawPanel(50, 80, 300, 340) //List Box
     guiComponents.drawPanel(360, 80, 240, 340) //Description Box
 
@@ -127,17 +124,27 @@ if (shopMode === "SELL_MODE" || shopMode === "SELL_PROMPT") {
         selector: ""
         }
     )
-
 }
 //==================================================================================
-if (shopMode === "POST_BUY") {
-    if (guiComponents.isPromptActive()) {
+if (shopMode === "SELL_PROMPT" || shopMode === "POST_SELL") {
+    guiComponents.drawPanel(380, 200, 200, 100)
+    r.DrawTextEx(font, "How many?", {x: 410, y: 220}, 14, 2, r.RAYWHITE)
 
+    if (numSel > 9) {
+        r.DrawTextEx(font, String(numSel), {x: 460, y: 260}, 16, 2, r.RAYWHITE)
+    }
+    else {
+        r.DrawTextEx(font, String(numSel), {x: 470, y: 260}, 16, 2, r.RAYWHITE)
+    }
+    
+}
+//==================================================================================
+if (shopMode === "POST_BUY" || shopMode === "POST_SELL") {
+    if (guiComponents.isPromptActive()) {
         guiComponents.drawPromptEx(font, 280, 110, {x: 340, y: 320})
     }
 }
-
-
+//==================================================================================
 if (guiComponents.isPopUpActive()) {
     guiComponents.drawPopUp(font, {
         fontSize: 13,
@@ -146,8 +153,6 @@ if (guiComponents.isPopUpActive()) {
     });
 
 }
-
-
 //==================================================================================
     r.DrawTextEx(font, "Move Sel: Arrow Keys", {x: 10, y: 430}, 10, 2, r.RAYWHITE)
     r.DrawTextEx(font, "Select: Enter", {x: 10, y: 445}, 10, 2, r.RAYWHITE)
