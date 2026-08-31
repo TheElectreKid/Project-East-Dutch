@@ -270,6 +270,7 @@ if (shopMode === "POST_SELL") {
             itemSel = null
             itemCurDesc = ""
             guiComponents.showPopUp("All items are sold")
+            numSel = 0
             audioManager.playCoinSound()
             shopMode = "INVENTORY_EMPTY"
             guiComponents.closePrompt()

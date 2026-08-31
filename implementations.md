@@ -2,7 +2,6 @@ Implementation To-Do-List:
     - Selling function, NOT DONE YET!
 
     - What's missing:
-        - Selling function
         - During display of either list, there may be cases where there are so many items, it might overflow out of the render
           think of a solution to fix that.
 
