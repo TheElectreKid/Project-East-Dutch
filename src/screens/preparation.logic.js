@@ -7,7 +7,7 @@ import { gameState } from '../gameState.js'
 
 let promptState = null
 let menuSelectIndex = 0
-let prepMenuList = ["Commissions List", "Supply Shop", "Tavern", "Return to Title"]
+let prepMenuList = ["Commissions List", "Supply Shop", "Ship Builder", "Tavern", "Return to Title"]
 
 //=================================================================================
 // Prompt State handling
@@ -52,13 +52,19 @@ if (inputHandler.isUp()) {
 }
 
 if (inputHandler.isDown()) {
-    menuSelectIndex = Math.min(3, menuSelectIndex + 1)
+    menuSelectIndex = Math.min(4, menuSelectIndex + 1)
     audioManager.playSelectSound()
 }
 
 //==================================================================================
 //MENU SELECT
 //==================================================================================
+
+//OPEN COMMISSION LIST
+if (menuSelectIndex === 0) {
+
+}
+
 //OPEN SUPPLY SHOP
 if (menuSelectIndex === 1) {
     if (inputHandler.isConfirm()) {
@@ -68,8 +74,18 @@ if (menuSelectIndex === 1) {
     }
 }
 
-//QUIT TO MAIN MENU (Prompt handling is at the top)
+//OPEN SHIP BUILDER
+if (menuSelectIndex === 2) {
+
+}
+
+//OPEN TAVERN
 if (menuSelectIndex === 3) {
+
+}
+
+//QUIT TO MAIN MENU (Prompt handling is at the top)
+if (menuSelectIndex === 4) {
     if (inputHandler.isConfirm()) {
         promptState = "QUIT_GAME?"
         guiComponents.showPrompt("Are you sure you want to quit?")
