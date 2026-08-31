@@ -1,7 +1,18 @@
 Implementation To-Do-List:
-    - Selling function, NOT DONE YET!
+    - Ship Builder Menu
+        - Loading Screen
+        - UI Design for the menu
+        - Sprite work for the ships
+            - When purchasing a new ship, it should just be stored and cannot be bought a second time. It is permanently the player's
+            - Ship-Selection Screen after selecting a commission?
+            OR
+            - Replace the current ship, prevent downgrades, permanently locking the player out of the other ships.
+            OR
+            - Same as the first one, but selling is allowed but for a lower price... Though I don't see why we need to do that unless
+              some specific game design requires it like something like scarcity-like design.s
 
-    - What's missing:
+
+    - Shop Menu:
         - During display of either list, there may be cases where there are so many items, it might overflow out of the render
           think of a solution to fix that.
 

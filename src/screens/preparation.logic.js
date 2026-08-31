@@ -76,11 +76,21 @@ if (menuSelectIndex === 1) {
 
 //OPEN SHIP BUILDER
 if (menuSelectIndex === 2) {
+    if (inputHandler.isConfirm()) {
+        audioManager.playConfirmSound()
+        gameState.resetLoadingScreen()
+        transitionStateTo(gameState, "SHIP_BUILDER")
+    }
 
 }
 
 //OPEN TAVERN
 if (menuSelectIndex === 3) {
+    if (inputHandler.isConfirm()) {
+        audioManager.playConfirmSound() 
+        gameState.resetLoadingScreen()
+        transitionStateTo(gameState, "TAVERN")
+    }
 
 }
 

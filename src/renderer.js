@@ -4,6 +4,7 @@ import { draw as drawPreparation } from './screens/preperation.form.js'
 import { draw as drawVoyage } from './screens/voyage.form.js'
 import { draw as drawSupplyShop} from './screens/shop.form.js'
 import { draw as drawShipBuilder} from './screens/shipBuilder.form.js'
+import { draw as drawTavern} from './screens/tavern.form.js'
 //Not really the correct name for this file, but too late for that lmao
 
 function render(gameState, font) {

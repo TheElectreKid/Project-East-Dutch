@@ -6,6 +6,7 @@ import { update as updatePreparation } from './screens/preparation.logic.js'
 import { update as updateVoyage } from './screens/voyage.logic.js'
 import { update as updateSupplyShop} from './screens/shop.logic.js'
 import { update as updateShipBuilder} from './screens/shipBuilder.logic.js'
+import { update as updateTavern } from './screens/tavern.logic.js'
 
 const gameState = {
     current: "TITLE_SCREEN",
