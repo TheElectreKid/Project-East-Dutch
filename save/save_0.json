@@ -1,1 +1,1 @@
-{"name":"Banana","money":9990,"inventory":{},"ship":"","food":0,"water":0,"rope":0,"wood":0,"canvas":0,"deckhands":[]}
+{"name":"Test","money":4965,"inventory":{"0":5,"1":10,"2":5},"ships":{"0":{"id":0,"name":"Sloop","cargo":500,"passengerSlots":4,"crewSlots":5,"speed":1.5,"durability":100,"cost":5000}},"deckhands":{}}

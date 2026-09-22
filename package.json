@@ -12,5 +12,14 @@
   "type": "module",
   "dependencies": {
     "raylib": "^0.14.0"
-  }
+  },
+  "devDependencies": {},
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TheElectreKid/Project-East-Dutch.git"
+  },
+  "bugs": {
+    "url": "https://github.com/TheElectreKid/Project-East-Dutch/issues"
+  },
+  "homepage": "https://github.com/TheElectreKid/Project-East-Dutch#readme"
 }

@@ -4,12 +4,9 @@
         {
             "type": "node",
             "request": "launch",
-            "name": "Debug Project East Dutch",
+            "name": "Run SCURVY",
             "program": "${workspaceFolder}/index.js",
-            "runtimeArgs": ["--experimental-vm-modules"],
-            "env": {
-                "NODE_ENV": "development"
-            }
+            "console": "integratedTerminal"
         }
     ]
 }

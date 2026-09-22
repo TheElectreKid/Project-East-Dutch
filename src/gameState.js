@@ -30,10 +30,6 @@ const gameState = {
 
     selectedSaveSlot: null,
     activeCommission: null,
-    voyageProgress: 0,
-    tickCount: 0,
-    activeEvent: null,
-
     loadingScreen: true,
     loadingIndex: 0,
     loadSec: 0,
@@ -65,9 +61,6 @@ const gameState = {
         this.preparationStep = "PREP_MENU_SELECT"
         this.selectedSaveSlot = null
         this.activeCommission = null
-        this.voyageProgress = 0
-        this.tickCount = 0
-        this.activeEvent = null
         this.loadingScreen = true
         this.loadingIndex = 0
         this.loadSec = 0

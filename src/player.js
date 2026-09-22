@@ -12,14 +12,8 @@ const playerNew = {
                 name: "",
                 money: 10000,
                 inventory: {},
-                ship: "",
-                food: 0,
-                water: 0,
-                rope: 0,
-                wood: 0,
-                canvas: 0,
-                deckhands: [],
-                //lastModified: ""
+                ships: {}, //Store objects
+                deckhands: {}, 
             }
         )
             fs.mkdirSync(SAVE_DIR, { recursive: true })
@@ -64,7 +58,8 @@ const playerCurrent = {
 
     writePlayerSave(saveSlot) {
         if (this.loadedPlayerData === null) {
-            return "No player data loaded in!"
+            return -1
+            console.log("No player data loaded in!")
         }
         try {
             const saveDataToSave = JSON.stringify(this.loadedPlayerData)
@@ -77,9 +72,6 @@ const playerCurrent = {
     },
 
     deletePlayerSave(saveSlot) {
-        // if (this.loadedPlayerData === null) {
-        //     return "No player data loaded in!"
-        // }
         try {
             fs.unlinkSync(getSavePath(saveSlot))
         }

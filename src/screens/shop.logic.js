@@ -9,7 +9,7 @@ import { supplyItemData, supplyShop, playerInventory } from '../supply.js'
 
 const masterTable = supplyShop.readMasterTable()
 
-let playerMoney = null
+let playerMoney = 0
 
 let prevShopMode = null
 let shopMode = null
