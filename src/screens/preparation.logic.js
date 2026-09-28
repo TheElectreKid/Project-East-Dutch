@@ -62,7 +62,11 @@ if (inputHandler.isDown()) {
 
 //OPEN COMMISSION LIST
 if (menuSelectIndex === 0) {
-
+    if (inputHandler.isConfirm()) {
+        audioManager.playConfirmSound()
+        gameState.resetLoadingScreen()
+        transitionStateTo(gameState, "COMMISSION_SELECT")
+    }
 }
 
 //OPEN SUPPLY SHOP

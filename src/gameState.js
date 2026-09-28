@@ -7,6 +7,7 @@ import { update as updateVoyage } from './screens/voyage.logic.js'
 import { update as updateSupplyShop} from './screens/shop.logic.js'
 import { update as updateShipBuilder} from './screens/shipBuilder.logic.js'
 import { update as updateTavern } from './screens/tavern.logic.js'
+import { update as updateCommissionSelect } from './screens/commission.logic.js'
 
 const gameState = {
     current: "TITLE_SCREEN",
@@ -78,6 +79,7 @@ function gameStateHandler(gameState) {
         case "SUPPLY_SHOP":   updateSupplyShop(gameState);  break
         case "SHIP_BUILDER":  updateShipBuilder(gameState); break
         case "TAVERN":        updateTavern(gameState);      break 
+        case "COMMISSION_SELECT": updateCommissionSelect(gameState); break
     }
 }
 
