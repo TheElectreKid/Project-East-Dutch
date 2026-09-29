@@ -8,6 +8,7 @@ import { update as updateSupplyShop} from './screens/shop.logic.js'
 import { update as updateShipBuilder} from './screens/shipBuilder.logic.js'
 import { update as updateTavern } from './screens/tavern.logic.js'
 import { update as updateCommissionSelect } from './screens/commission.logic.js'
+import { update as updateDeparture } from './screens/departure.logic.js'
 
 const gameState = {
     current: "TITLE_SCREEN",
@@ -20,6 +21,7 @@ const gameState = {
     // SUPPLY_SHOP       — buy supplies
     // TAVERN            — hire crewmen
     // SHIP_BUILDER      — commission a ship to be built
+    // DEPARTURE         — final prep before a taken commission's voyage
     // VOYAGE            — the journey loop, ticks and events
 
     // EVENT:
@@ -30,7 +32,7 @@ const gameState = {
 
 
     selectedSaveSlot: null,
-    activeCommission: null,
+    activeCommission: {},
     loadingScreen: true,
     loadingIndex: 0,
     loadSec: 0,
@@ -61,7 +63,7 @@ const gameState = {
     clearGlobalGameState() {
         this.preparationStep = "PREP_MENU_SELECT"
         this.selectedSaveSlot = null
-        this.activeCommission = null
+        this.activeCommission = {}
         this.loadingScreen = true
         this.loadingIndex = 0
         this.loadSec = 0
@@ -80,6 +82,7 @@ function gameStateHandler(gameState) {
         case "SHIP_BUILDER":  updateShipBuilder(gameState); break
         case "TAVERN":        updateTavern(gameState);      break 
         case "COMMISSION_SELECT": updateCommissionSelect(gameState); break
+        case "DEPARTURE":     updateDeparture(gameState);   break
     }
 }
 

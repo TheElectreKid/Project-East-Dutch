@@ -42,6 +42,7 @@ if (promptState) {
 //Loading Screen
 if (gameState.loadingScreen) {
     gameState.nowLoading()
+    return
 }
 //==================================================================================
 //Input Handling

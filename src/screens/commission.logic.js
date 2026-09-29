@@ -1,6 +1,6 @@
 import { inputHandler } from '../input/inputHandler.js'
 import { audioManager } from '../audio.js'
-import { transitionStateTo } from '../gameState.js'
+import { transitionStateTo, gameState } from '../gameState.js' //gameState is temporary here for now
 import { guiComponents } from '../guiComponents.js'
 import { commissionSelection } from '../commissions.js'
 
@@ -10,6 +10,7 @@ import { commissionSelection } from '../commissions.js'
 //  DIFFICULTY_SELECT the front list, first state on entering
 //  COMMISSION_LIST   the commissions of activeDifficulty
 //  LOAD_ERROR        commissionslist.json couldn't be read
+//  CONFIRM_TAKE      "Take this commission?" prompt over the commission list
 let listMode = null
 
 let difficultyList = []
@@ -169,7 +170,48 @@ if (listMode === "COMMISSION_LIST") {
         describeCommission(commissionList[commissionListIndex])
     }
     if (inputHandler.isConfirm()) {
-        //NEXT: what selecting a commission does goes here. commissionList[commissionListIndex] is the pick.
+        audioManager.playConfirmSound()
+        guiComponents.showPrompt("Take this commission?")
+        listMode = "CONFIRM_TAKE"
+        return
+    }
+    return
+}
+//==================================================================================
+//Confirm taking the highlighted commission
+//==================================================================================
+if (listMode === "CONFIRM_TAKE") {
+    if (inputHandler.isBack()) {
+        audioManager.playCancelSound()
+        //guiComponents.closePrompt()  Really weird misunderstanding on how this method works bruh
+        listMode = "COMMISSION_LIST"
+        return
+    }
+
+    const answer = guiComponents.updatePrompt()
+
+    if (answer === "yes") {
+        //Deep-copy so the voyage can mutate route/progress without touching
+        //commissionSelection's cached list (the same array COMMISSION_LIST reads from).
+        const picked = commissionList[commissionListIndex]
+        gameState.activeCommission = { ...picked, route: { ...picked.route } }
+
+        guiComponents.closePrompt()
+        listMode = null
+        gameState.resetLoadingScreen()
+        audioManager.playConfirmSound()
+        transitionStateTo(gameState, "DEPARTURE")
+
+        //Log gameState to check for stuff
+        console.log(gameState)
+
+        return
+    }
+
+    if (answer === "no") {
+        audioManager.playCancelSound()
+        guiComponents.closePrompt()
+        listMode = "COMMISSION_LIST"
     }
     return
 }

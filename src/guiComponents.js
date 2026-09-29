@@ -489,6 +489,65 @@ const guiComponents = {
         }
         r.DrawTextEx(font, testLine, {x, y: currentY}, fontSize, spacing, textColor) // flush last line
     },
+    /**
+     * Measures a string's rendered width with the given font, size and spacing.
+     * Thin wrapper around raylib's MeasureTextEx, so every screen measures the
+     * same way instead of guessing at width with a different font size.
+     * @param {object} font - Raylib font object
+     * @param {string} text - Text to measure
+     * @param {number} fontSize - Font size in pixels
+     * @param {number} [spacing=2] - Letter spacing
+     * @returns {number} Rendered width in pixels
+     */
+    measureText(font, text, fontSize, spacing = 2) {
+        return r.MeasureTextEx(font, text, fontSize, spacing).x
+    },
+
+    /**
+     * Truncates text with a trailing "..." so it fits within maxWidth.
+     * Returns the text unchanged if it already fits.
+     * @param {object} font - Raylib font object
+     * @param {string} text - Text to fit
+     * @param {number} fontSize - Font size in pixels
+     * @param {number} spacing - Letter spacing
+     * @param {number} maxWidth - Maximum allowed width in pixels
+     * @returns {string}
+     */
+    fitText(font, text, fontSize, spacing, maxWidth) {
+        if (this.measureText(font, text, fontSize, spacing) <= maxWidth) return text
+        let cut = text
+        while (cut.length > 0 && this.measureText(font, cut + "...", fontSize, spacing) > maxWidth) {
+            cut = cut.slice(0, -1)
+        }
+        return cut.trimEnd() + "..."
+    },
+
+    /**
+     * Word-wraps text into an array of lines, each fitting within maxWidth.
+     * Unlike drawParagraphBox, this only computes the lines; the caller draws
+     * them, so it can be used for layout math (list clamping, box sizing) too.
+     * @param {object} font - Raylib font object
+     * @param {string} text - Text to wrap
+     * @param {number} fontSize - Font size in pixels
+     * @param {number} spacing - Letter spacing
+     * @param {number} maxWidth - Maximum allowed width in pixels
+     * @returns {string[]}
+     */
+    wrapText(font, text, fontSize, spacing, maxWidth) {
+        const lines = []
+        let line = ""
+        for (const word of text.split(" ")) {
+            const attempt = line === "" ? word : `${line} ${word}`
+            if (line !== "" && this.measureText(font, attempt, fontSize, spacing) > maxWidth) {
+                lines.push(line)
+                line = word
+            } else {
+                line = attempt
+            }
+        }
+        if (line !== "") lines.push(line)
+        return lines
+    },
 
 }
 

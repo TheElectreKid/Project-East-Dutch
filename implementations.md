@@ -1,4 +1,8 @@
 Implementation To-Do-List:
+    - Finish the commission menu, and get to writing the voyage.form.js and voyage.logic.js
+    - Write the sprite work
+
+
     - Ship Builder Menu
         - Sprite work for the ships
 

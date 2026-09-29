@@ -32,47 +32,13 @@ else if (!gameState.loadingScreen) {
 }
 
 //==================================================================================
-// Text helpers. They measure with the game font, so they can't drift from what is really drawn.
-//==================================================================================
-function measure(font, text, fontSize, spacing) {
-    return r.MeasureTextEx(font, text, fontSize, spacing).x
-}
-
-//Cuts text with ".." so it fits maxWidth
-function fitText(font, text, fontSize, spacing, maxWidth) {
-    if (measure(font, text, fontSize, spacing) <= maxWidth) return text
-    let cut = text
-    while (cut.length > 0 && measure(font, cut + "...", fontSize, spacing) > maxWidth) {
-        cut = cut.slice(0, -1)
-    }
-    return cut.trimEnd() + "..."
-}
-
-//Word wrap into lines that fit maxWidth
-function wrapText(font, text, fontSize, spacing, maxWidth) {
-    const lines = []
-    let line = ""
-    for (const word of text.split(" ")) {
-        const attempt = line === "" ? word : `${line} ${word}`
-        if (line !== "" && measure(font, attempt, fontSize, spacing) > maxWidth) {
-            lines.push(line)
-            line = word
-        } else {
-            line = attempt
-        }
-    }
-    if (line !== "") lines.push(line)
-    return lines
-}
-
-//==================================================================================
 function mainFormRender(font) {
     textureLoader.drawBackground("bg5")
 
 //==================================================================================
 // Title Holder
     guiComponents.drawPanel(30, 34, 280, 60)
-    const titleWidth = measure(font, "Commissions", 14, 2)
+    const titleWidth = guiComponents.measureText(font, "Commissions", 14, 2)
     r.DrawTextEx(font, "Commissions", { x: 30 + (280 - titleWidth) / 2, y: 57 }, 14, 2, r.RAYWHITE)
 
 //==================================================================================
@@ -92,16 +58,16 @@ if (listMode === "DIFFICULTY_SELECT") {
 }
 //==================================================================================
 // Commissions of the chosen difficulty
-if (listMode === "COMMISSION_LIST") {
+if (listMode === "COMMISSION_LIST" || listMode === "CONFIRM_TAKE") {
     r.DrawTextEx(font, `${activeDifficulty}:`, { x: 80, y: 100 }, 14, 2, r.RAYWHITE)
 
     //Titles are long. Cut them to the list box, the description box shows the full title.
-    const listX = 60
-    const textStart = listX + measure(font, ">", 10, 2) + 8
+    const commisionListActual = 60
+    const textStart = commisionListActual + guiComponents.measureText(font, ">", 10, 2) + 8
     const maxTitleWidth = (350 - 12) - textStart
-    const fittedTitles = commissionTitleList.map(title => fitText(font, title, 10, 2, maxTitleWidth))
+    const fittedTitles = commissionTitleList.map(title => guiComponents.fitText(font, title, 10, 2, maxTitleWidth))
 
-    guiComponents.drawMenuList(fittedTitles, commissionListIndex, listX, 120, 20, font, {
+    guiComponents.drawMenuList(fittedTitles, commissionListIndex, commisionListActual, 120, 20, font, {
         fontSize: 10,
         selectedColor: r.YELLOW,
         selector: ">"
@@ -109,12 +75,12 @@ if (listMode === "COMMISSION_LIST") {
 }
 //==================================================================================
 // Description Box
-if (listMode === "DIFFICULTY_SELECT" || listMode === "COMMISSION_LIST") {
+if (listMode === "DIFFICULTY_SELECT" || listMode === "COMMISSION_LIST" || listMode === "CONFIRM_TAKE") {
     const boxX = 380
     const boxWidth = 208
     let y = 100
 
-    for (const line of wrapText(font, infoTitle, 10, 2, boxWidth)) {
+    for (const line of guiComponents.wrapText(font, infoTitle, 10, 2, boxWidth)) {
         r.DrawTextEx(font, line, { x: boxX, y }, 10, 2, r.RAYWHITE)
         y += 14
     }
@@ -127,13 +93,20 @@ if (listMode === "DIFFICULTY_SELECT" || listMode === "COMMISSION_LIST") {
 
     if (infoDescription !== "") {
         y += 8
-        for (const line of wrapText(font, infoDescription, 10, 2, boxWidth)) {
+        for (const line of guiComponents.wrapText(font, infoDescription, 10, 2, boxWidth)) {
             r.DrawTextEx(font, line, { x: boxX, y }, 10, 2, r.WHITE)
             y += 14
         }
     }
 }
 //==================================================================================
+if (listMode === "CONFIRM_TAKE") {
+    if (guiComponents.isPromptActive()) {
+        guiComponents.drawPrompt(font)
+    }
+}
+
+
 if (guiComponents.isPopUpActive()) {
     guiComponents.drawPopUp(font, {
         fontSize: 13,
