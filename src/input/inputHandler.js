@@ -11,6 +11,7 @@ const inputHandler = {
     isRight() { return r.IsKeyPressed(r.KEY_RIGHT) },
     isBackspace() {return r.IsKeyPressed(r.KEY_BACKSPACE)},
     isDelete() {return r.IsKeyPressed(r.KEY_DELETE)},
+    isTab() {return r.IsKeyPressed(r.KEY_TAB)},
     getWrittenChar() {
         
         const keyBeingPressed = r.GetCharPressed()

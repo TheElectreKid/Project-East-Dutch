@@ -38,8 +38,8 @@ function mainFormRender(font) {
 //==================================================================================
 // Title Holder
     guiComponents.drawPanel(30, 34, 280, 60)
-    const titleWidth = guiComponents.measureText(font, "Commissions", 14, 2)
-    r.DrawTextEx(font, "Commissions", { x: 30 + (280 - titleWidth) / 2, y: 57 }, 14, 2, r.RAYWHITE)
+    const titleWidth = guiComponents.measureText(font, "Commission List", 14, 2)
+    r.DrawTextEx(font, "Commission List", { x: 30 + (280 - titleWidth) / 2, y: 57 }, 14, 2, r.RAYWHITE)
 
 //==================================================================================
     guiComponents.drawPanel(50, 80, 300, 340)  //List Box

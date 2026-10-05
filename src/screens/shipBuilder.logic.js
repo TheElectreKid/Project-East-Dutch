@@ -2,7 +2,7 @@ import { inputHandler } from '../input/inputHandler.js'
 import { audioManager } from '../audio.js'
 import { transitionStateTo } from '../gameState.js'
 import { playerCurrent } from '../player.js'
-import { shipBuilder } from '../ships.js'
+import { shipBuilder, shipManage } from '../ships.js'
 import { guiComponents } from '../guiComponents.js'
 
 let playerMoney = 0
@@ -82,6 +82,19 @@ if (menuMode === 0) {
         guiComponents.showPrompt("Are you sure to purchase this ship?")
         return
     }
+
+    if (inputHandler.isTab()) {
+        const response = shipManage.open()
+        if (response === 1) {
+            audioManager.playCancelSound()
+            guiComponents.showPopUp("You do not have a ship!")
+            menuMode = 2
+        } else {
+            audioManager.playConfirmSound()
+            menuMode = 3
+        }
+        return
+    }
 }
 //==================================================================================
 //Prompt handling for purchase of shop
@@ -136,6 +149,15 @@ if (menuMode === 2) {
     }
 }
 
+if (menuMode === 3) {
+    shipManage.update()
+    if (!shipManage.active) {
+        menuMode = 0
+    }
+
+
+}
+ 
 }
 
 export {
@@ -149,5 +171,7 @@ export {
     shipPassengerSlots,
     shipCrewSlots,
     shipSpeed,
-    shipDurability
+    shipDurability,
+    menuMode,
+    shipManage
 }

@@ -32,7 +32,9 @@ const gameState = {
 
 
     selectedSaveSlot: null,
+
     activeCommission: {},
+
     loadingScreen: true,
     loadingIndex: 0,
     loadSec: 0,

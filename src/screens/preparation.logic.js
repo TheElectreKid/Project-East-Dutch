@@ -7,7 +7,7 @@ import { gameState } from '../gameState.js'
 
 let promptState = null
 let menuSelectIndex = 0
-let prepMenuList = ["Commissions List", "Supply Shop", "Ship Builder", "Tavern", "Return to Title"]
+let prepMenuList = ["Commission List", "Supply Shop", "Ship Builder", "Tavern", "Return to Title"]
 
 //=================================================================================
 // Prompt State handling

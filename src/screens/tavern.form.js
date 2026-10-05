@@ -9,7 +9,10 @@ import {
     hireListIndex,
     selectedCandidate,
     crewCount,
-    crewCapacity
+    crewCapacity,
+    crewManage,
+    MODE,
+    menuMode
 } from './tavern.logic.js'
 
 function draw (gameState, font) {
@@ -68,7 +71,8 @@ function mainFormRender (font) {
         r.DrawTextEx(font, `Morale: ${selectedCandidate.morale}`, { x: 300, y: 332 }, 12, 2, r.WHITE)
     }
 //==================================================================================
-    if (guiComponents.isPromptActive()) {
+// Pop-up or Prompt Drawing
+    if (guiComponents.isPromptActive() && menuMode !== MODE.MANAGE_CREW) { // <=== Prevents double drawing of prompts when using crew manage
         guiComponents.drawPromptEx(font, 600, 110)
     }
     if (guiComponents.isPopUpActive()) {
@@ -76,9 +80,13 @@ function mainFormRender (font) {
     }
 //==================================================================================
 // Controls
+    r.DrawTextEx(font, "Manage Crew: Tab", {x: 10, y: 415}, 10, 2, r.RAYWHITE)
     r.DrawTextEx(font, "Move Sel: Arrow Keys", {x: 10, y: 430}, 10, 2, r.RAYWHITE)
     r.DrawTextEx(font, "Hire: Enter", {x: 10, y: 445}, 10, 2, r.RAYWHITE)
     r.DrawTextEx(font, "Back: Esc", {x: 10, y: 460}, 10, 2, r.RAYWHITE)
+//==================================================================================
+// Manage Crew SubMenu
+    crewManage.draw(font)
 }
 
 export { draw }

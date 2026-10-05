@@ -1,7 +1,10 @@
 Implementation To-Do-List:
+
     - Finish the commission menu, and get to writing the voyage.form.js and voyage.logic.js
     - Write the sprite work
 
+    - Departure Screen
+        - Add a sub-menu called Manage Crew
 
     - Ship Builder Menu
         - Sprite work for the ships
@@ -24,6 +27,13 @@ Implementation To-Do-List:
     - Lastly, consider switching to RayJS ( Can't lmao, a full refactor is required. )
 
     DONE:
+    - Deal with the ship logic, regarding currentShip tracking /
+
+    - Deal with the fact that changing ships changes the crew size, add a reserve /
+
+    - Once you are done with that, what are you gonna do about /
+      when you switch ships.
+
     - /Display name instead of slot in the save select (Optional for the time being)
 
     - /Handle delete when the slot is empty

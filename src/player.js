@@ -10,10 +10,11 @@ const playerNew = {
             const newPlayerTemplate = JSON.stringify(
             {
                 name: "",
-                money: 10000,
+                money: 100000,
                 inventory: {},
-                ships: {}, //Store objects
-                deckhands: {}, 
+                ships: {},
+                currentShip: {},
+                crewMates: {}, 
             }
         )
             fs.mkdirSync(SAVE_DIR, { recursive: true })

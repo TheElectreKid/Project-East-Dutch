@@ -2,11 +2,11 @@ import { inputHandler } from '../input/inputHandler.js'
 import { audioManager } from '../audio.js'
 import { transitionStateTo } from '../gameState.js'
 import { playerCurrent } from '../player.js'
-import { crewHiring, HIRE_RESULT } from '../crew.js'
+import { crewHiring, crewManage, HIRE_RESULT,} from '../crew.js'
 import { guiComponents } from '../guiComponents.js'
 
 //Same skeleton as shipBuilder.logic.js: browse -> yes/no prompt -> result (pop-up if it failed)
-const MODE = Object.freeze({ BROWSE: 0, CONFIRM: 1, NOTICE: 2 })
+const MODE = Object.freeze({ BROWSE: 0, CONFIRM: 1, NOTICE: 2, MANAGE_CREW: 3 })
 
 let menuMode = null //null means "not entered yet", so every visit rebuilds from the current save
 
@@ -59,6 +59,7 @@ function showNotice(message) {
     guiComponents.showPopUp(message)
     menuMode = MODE.NOTICE
 }
+
 //=================================================================================
 
 function update(gameState) {
@@ -67,7 +68,6 @@ if (gameState.loadingScreen) {
     return
 }
 
-//First frame after loading: build everything from the loaded save
 if (menuMode === null) {
     //Save right away if a pool was just generated, otherwise reloading would reroll the tavern
     if (crewHiring.ensureHiringPool()) {
@@ -76,6 +76,7 @@ if (menuMode === null) {
     hireListIndex = 0
     refreshLists()
     menuMode = MODE.BROWSE
+    return
 }
 
 //==================================================================================
@@ -116,6 +117,21 @@ if (menuMode === MODE.BROWSE) {
         menuMode = MODE.CONFIRM
         return
     }
+
+    //Manage Crew
+    if (inputHandler.isTab()) {
+        const response = crewManage.open()
+        if (response === 1) {
+            audioManager.playCancelSound()
+            guiComponents.showPopUp("You do not have a crew!")
+            menuMode = MODE.NOTICE
+        } else {
+            audioManager.playConfirmSound()
+            menuMode = MODE.MANAGE_CREW
+        }
+        return
+    }
+
     return
 }
 //==================================================================================
@@ -162,6 +178,16 @@ if (menuMode === MODE.NOTICE) {
     }
 }
 
+if (menuMode === MODE.MANAGE_CREW) {
+    //crewManage owns its own Back handling now (closes itself on Back from its
+    //BROWSE sub-state); we just watch `active` to know when it's done.
+    crewManage.update()
+    if (!crewManage.active) {
+        menuMode = MODE.BROWSE
+        crewCount = crewHiring.getCrewCount() //may have changed while the overlay was open
+    }
+}
+
 }
 
 export {
@@ -174,5 +200,8 @@ export {
     hireListIndex,
     selectedCandidate,
     crewCount,
-    crewCapacity
+    crewCapacity,
+    menuMode,
+    crewManage,
+    MODE
 }

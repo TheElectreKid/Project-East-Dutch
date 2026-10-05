@@ -11,7 +11,9 @@ import {
     shipPassengerSlots,
     shipCrewSlots,
     shipSpeed,
-    shipDurability
+    shipDurability,
+    menuMode,
+    shipManage
 } from './shipBuilder.logic.js'
 
 //This file is mostly A.I generated, I couldn't be bothered to hand code everything lmao. 
@@ -64,19 +66,23 @@ function mainFormRender(font) {
     r.DrawTextEx(font, `Speed: ${shipSpeed}`,           { x: 300, y: 240 }, 12, 2, r.WHITE)
     r.DrawTextEx(font, `Durability: ${shipDurability}`, { x: 300, y: 260 }, 12, 2, r.WHITE)
 //==================================================================================
-    if (guiComponents.isPromptActive()) {
+    if (guiComponents.isPromptActive() && menuMode !== 3) {
         guiComponents.drawPromptEx(font, 600, 110)
     }
-    if (guiComponents.isPopUpActive()) {
+    if (guiComponents.isPopUpActive() && menuMode !== 3) {
         guiComponents.drawPopUp(font)
     }
-
-
 //==================================================================================
 // Controls
+    r.DrawTextEx(font, "Manage Ships: Tab", {x: 10, y: 415}, 10, 2, r.RAYWHITE)
     r.DrawTextEx(font, "Move Sel: Arrow Keys", {x: 10, y: 430}, 10, 2, r.RAYWHITE)
     r.DrawTextEx(font, "Select: Enter", {x: 10, y: 445}, 10, 2, r.RAYWHITE)
     r.DrawTextEx(font, "Back: Esc", {x: 10, y: 460}, 10, 2, r.RAYWHITE)
+//==================================================================================
+if (menuMode === 3) {
+    shipManage.draw(font)
+
+}
 }
 //==================================================================================
 

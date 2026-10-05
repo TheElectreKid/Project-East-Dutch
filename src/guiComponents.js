@@ -36,6 +36,7 @@ const guiComponents = {
      * @param {number} [options.borderThickness=3] - Thickness of the border in pixels
      * @param {object} [options.borderColor=r.WHITE] - Raylib color for the border
      * @param {object} [options.fillColor=r.DARKBLUE] - Raylib color for the inner fill
+     * @param {number} [options.opacity=1.0] - Transparency of the fill from 0.0 (clear) to 1.0 (solid)
      */
     drawPanel(x, y, width, height, options = {}) {
         const {
@@ -44,6 +45,7 @@ const guiComponents = {
             borderThickness = 3,
             borderColor = r.WHITE,
             fillColor = r.DARKBLUE,
+            opacity = 1.0,
         } = options
 
         let drawX = x
@@ -58,19 +60,31 @@ const guiComponents = {
             drawX = this.screenWidth - width
         }
 
-        r.DrawRectangle(drawX, drawY, width, height, borderColor)
+        const finalFillColor = r.ColorAlpha(fillColor, opacity)
 
+        // 1. Draw the transparent inner fill FIRST (no white underneath it anymore!)
         if (borderEnabled) {
             r.DrawRectangle(
                 drawX + borderThickness,
                 drawY + borderThickness,
                 width - borderThickness * 2,
                 height - borderThickness * 2,
-                fillColor
+                finalFillColor
+            )
+            // 2. Draw a hollow border outline around it using lines
+            // This keeps the center completely hollow so the background peek through!
+            r.DrawRectangleLinesEx(
+                { x: drawX, y: drawY, width: width, height: height },
+                borderThickness,
+                borderColor
             )
         }
-    },
+        else {
+            r.DrawRectangle(drawX, drawY, width, height, finalFillColor)
+        }
 
+ 
+    },
     /**
      * Draws a vertical menu list with a selector arrow.
      * @param {string[]} items - Array of menu item labels
