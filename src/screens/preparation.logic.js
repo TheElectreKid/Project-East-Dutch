@@ -7,7 +7,7 @@ import { gameState } from '../gameState.js'
 
 let promptState = null
 let menuSelectIndex = 0
-let prepMenuList = ["Commission List", "Supply Shop", "Ship Builder", "Tavern", "Return to Title"]
+let prepMenuList = ["Commission List", "Supply Shop", "Ship Builder", "Tavern", "Save", "Quit"]
 
 //=================================================================================
 // Prompt State handling
@@ -28,6 +28,31 @@ function handlePromptInput() {
             promptState = null
             audioManager.playCancelSound()
             guiComponents.closePrompt()
+        }
+    }
+
+    if (promptState === "SAVE_GAME?") {
+        const answer = guiComponents.updatePrompt()
+        if (answer === "yes") {
+            promptState = "SAVED"
+            playerCurrent.writePlayerSave(gameState.selectedSaveSlot)
+            audioManager.playChimeSound()
+            guiComponents.closePrompt()
+            guiComponents.showPopUp("Game saved")
+            return
+        }
+        if (answer === "no") {
+            promptState = null
+            audioManager.playCancelSound()
+            guiComponents.closePrompt()
+        }
+    }
+
+    if (promptState === "SAVED") {
+        if (inputHandler.isConfirm()) {
+            promptState = null
+            guiComponents.closePopUp()
+            audioManager.playConfirmSound()
         }
     }
 }
@@ -53,7 +78,7 @@ if (inputHandler.isUp()) {
 }
 
 if (inputHandler.isDown()) {
-    menuSelectIndex = Math.min(4, menuSelectIndex + 1)
+    menuSelectIndex = Math.min(5, menuSelectIndex + 1)
     audioManager.playSelectSound()
 }
 
@@ -99,8 +124,18 @@ if (menuSelectIndex === 3) {
 
 }
 
-//QUIT TO MAIN MENU (Prompt handling is at the top)
 if (menuSelectIndex === 4) {
+    if (inputHandler.isConfirm()) {
+        promptState = "SAVE_GAME?"
+        guiComponents.showPrompt("Would you like to save?")
+        audioManager.playConfirmSound()
+    }
+
+
+}
+
+//QUIT TO MAIN MENU (Prompt handling is at the top)
+if (menuSelectIndex === 5) {
     if (inputHandler.isConfirm()) {
         promptState = "QUIT_GAME?"
         guiComponents.showPrompt("Are you sure you want to quit?")

@@ -1,4 +1,5 @@
 Implementation To-Do-List:
+    - The pool runs out easily, maybe consider a refresh button or an automatic refresh when the whole list is used up.
 
     - Finish the commission menu, and get to writing the voyage.form.js and voyage.logic.js
     - Write the sprite work

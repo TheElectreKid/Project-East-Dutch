@@ -39,30 +39,13 @@ function mainFormRender(font) {
             }
         )
     }
-
-    //Tavern
-
-    //Draw the rest of the form 
-    
-    //Menu List: 
-        //Commissions List
-            //Commissions Category: Cargo, Passenger
-            //Difficulties: Novice, Journeyman, Expert
-                //Supply Shop (So they don't miss buying shit lmao)
-                    //Begin Journey
-
-        //Supply Shop
-            //Buy, Sell, 
-            
-        //Hire Crew (Taverns)
-            //Crew Available List
-
-        //Return to title
-
 //==================================================================================
     //Prompt Handling
     if (guiComponents.isPromptActive()) {
         guiComponents.drawPrompt(font)
+    }
+    if (guiComponents.isPopUpActive()) {
+        guiComponents.drawPopUp(font)
     }
 }
 //==================================================================================
