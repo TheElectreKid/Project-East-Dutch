@@ -2,10 +2,18 @@ import r from 'raylib'
 import { newNameTyping, saveSelectIndex, saveDisplay} from './saveSelect.logic.js'
 import { guiComponents } from "../guiComponents.js"
 import { inputHandler } from '../input/inputHandler.js'
+import { textureLoader } from '../texture.js'
 
 saveDisplay.handleSaveDataNames()
 
 function draw(gameState, font) {
+    textureLoader.drawVoyageBG("sky0")
+    guiComponents.drawPanel(0, 0, guiComponents.screenWidth, guiComponents.screenHeight, {
+        borderEnabled: false,
+        fillColor: r.BLACK,
+        opacity: 0.45,
+    })
+
     r.DrawTextEx(font, "SAVE SELECT", { x: 100, y: 160 }, 16, 2, r.RAYWHITE)
     r.DrawTextEx(font, "Move Sel: Arrow Keys", {x: 10, y: 430}, 10, 2, r.RAYWHITE)
     r.DrawTextEx(font, "Select: Enter", {x: 10, y: 445}, 10, 2, r.RAYWHITE)

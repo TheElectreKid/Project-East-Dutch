@@ -8,7 +8,30 @@ import { guiComponents } from './src/guiComponents.js'
 import r from 'raylib'
 const { FLAG_VSYNC_HINT, LoadRenderTexture, TEXTURE_FILTER_POINT } = r
 
-console.log("Project East Dutch ver 1.0.0.1 by J.Ramac")
+
+//===============================================================================
+const glyphs = {
+  S: [" ▄█████▄", "██▀   ▀█", "▀██▄▄   ", "  ▀▀██▄ ", "█▄   ▀██", " ▀█████▀"],
+  C: [" ▄█████▄", "██▀   ▀▀", "██      ", "██      ", "██▄   ▄▄", " ▀█████▀"],
+  U: ["██▄  ▄██", "██    ██", "██    ██", "██    ██", "▀██▄▄██▀", "  ▀▀▀▀  "],
+  R: ["██████▄ ", "██   ▀██", "██▄▄▄██▀", "██▀▀██▄ ", "██  ▀██▄", "▀▀    ▀▀"],
+  V: ["██▄  ▄██", "▀██  ██▀", " ██▄▄██ ", " ▀████▀ ", "  ▀██▀  ", "   ▀▀   "],
+  Y: ["██▄  ▄██", "▀██▄▄██▀", "  ▀██▀  ", "   ██   ", "   ██   ", "  ▄██▄  "],
+};
+
+const word = "SCURVY";
+const colors = [220, 214, 208, 202, 196, 160]; // gold down to blood red
+const reset = "\x1b[0m";
+
+console.log();
+for (let row = 0; row < 6; row++) {
+  const line = [...word].map((ch) => glyphs[ch][row]).join(" ");
+  console.log(`  \x1b[38;5;${colors[row]}m${line}${reset}`);
+}
+console.log(`\x1b[2m  ❖ ${"─".repeat(45)} ❖${reset}\n`);
+console.log("SCURVY InDev by J.Ramac")
+
+//===============================================================================
 
 const screenWidth = 1152
 const screenHeight = 864

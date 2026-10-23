@@ -3,6 +3,7 @@ import { audioManager } from '../audio.js'
 import { transitionStateTo, gameState } from '../gameState.js' //gameState is temporary here for now
 import { guiComponents } from '../guiComponents.js'
 import { commissionSelection } from '../commissions.js'
+import { playerCurrent } from '../player.js'
 
 //Two list levels, so four lists on screen in total: the difficulty list, then the commissions
 //of whichever difficulty was opened (Novice, Journeyman, Expert).
@@ -35,6 +36,8 @@ function describeCommission(commission) {
     infoTitle = commission.title
     infoStats = [
         `Type: ${capitalize(commission.type)}`,
+        `Cargo: ${commission.cargo}`,
+        `Passengers: ${commission.passengers}`,
         `Risk: ${capitalize(commission.risk)}`,
         `Pay: ${commission.payout}C`,
         `Distance: ${route.distance ?? "?"}`,
@@ -201,10 +204,6 @@ if (listMode === "CONFIRM_TAKE") {
         gameState.resetLoadingScreen()
         audioManager.playConfirmSound()
         transitionStateTo(gameState, "DEPARTURE")
-
-        //Log gameState to check for stuff
-        console.log(gameState)
-
         return
     }
 

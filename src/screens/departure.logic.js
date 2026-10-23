@@ -1,6 +1,6 @@
 import { inputHandler } from '../input/inputHandler.js'
 import { audioManager } from '../audio.js'
-import { transitionStateTo } from '../gameState.js'
+import { gameState, transitionStateTo } from '../gameState.js'
 import { guiComponents } from '../guiComponents.js'
 import { playerCurrent } from '../player.js'
 import { crewHiring, crewManage } from '../crew.js'
@@ -11,8 +11,11 @@ import { shipManage } from '../ships.js'
 //shared overlays (shipManage / crewManage) rather than Departure owning any
 //of that logic itself.
 
-const MODE = Object.freeze({ MAIN: 0, CONFIRM_CANCEL: 1 })
-const MENU_ITEMS = ["Back", "Change Ship", "Manage Crew", "Depart!"]
+const MODE = Object.freeze({ MAIN: 0, CONFIRM_CANCEL: 1, REVIEW_COMMISSION: 2 , DEPART_PROMPT: 3, NOTICE: 4})
+const MENU_ITEMS = ["Back", "Change Ship", "Manage Crew", "Commission Info", "Depart!"]
+
+const capitalize = text => text ? text.charAt(0).toUpperCase() + text.slice(1) : "?"
+const percent = value => typeof value === "number" ? `${Math.round(value * 100)}%` : "?"
 
 let menuMode = null
 let mainMenuIndex = 0
@@ -26,6 +29,48 @@ let crewCount = 0
 let crewCapacity = 0
 let activeCommissionTitle = ""
 let activeCommissionDescription = ""
+let activeCommissionStats = [] //full detail, only shown by Review Commission
+
+function depart() {
+    const currentShip = playerCurrent.loadedPlayerData.currentShip
+    const crewMates = playerCurrent.loadedPlayerData.crewMates
+    const inventory = playerCurrent.loadedPlayerData.inventory
+    const activeCommission = gameState.activeCommission
+
+    if (Object.keys(currentShip).length === 0) {
+        guiComponents.showPopUp("You don't have a ship!")
+        menuMode = MODE.NOTICE
+        return 
+    }
+
+    if (Object.keys(crewMates).length === 0) {
+        guiComponents.showPopUp("You don't have a crew!")
+        menuMode = MODE.NOTICE
+        return 
+    } else {console.log("CREW OK!")}
+
+    if (currentShip.cargo < activeCommission.cargo ) {
+        guiComponents.showPopUp("Not enough space for cargo!")
+        menuMode = MODE.NOTICE
+        return 
+    } else {console.log("CARGO OK!")}
+
+    if (currentShip.passengerSlots < activeCommission.passengers) {
+        guiComponents.showPopUp("Not enough space for passengers!")
+        menuMode = MODE.NOTICE
+        return
+    } else {console.log("PASSENGER OK!")}
+
+    if (!Object.hasOwn(inventory, "0") || !Object.hasOwn(inventory, "1")) {
+        guiComponents.showPopUp("You lack supplies. You sure about that?")
+        menuMode = MODE.NOTICE
+        return
+    } else {console.log("SUPPLIES OK!")}
+
+    guiComponents.showPrompt("All hands on deck. Begin Voyage?")
+    menuMode = MODE.DEPART_PROMPT
+    return
+}
 
 function refreshShipStatus() {
     const ship = playerCurrent.loadedPlayerData?.currentShip
@@ -38,8 +83,22 @@ function refreshShipStatus() {
 }
 
 function refreshCommissionInfo(gameState) {
-    activeCommissionTitle = gameState.activeCommission?.title ?? ""
-    activeCommissionDescription = gameState.activeCommission?.description ?? ""
+    const commission = gameState.activeCommission ?? {}
+    const route = commission.route ?? {}
+    activeCommissionTitle = commission.title ?? ""
+    activeCommissionDescription = commission.description ?? ""
+    activeCommissionStats = [
+        `Type: ${capitalize(commission.type)}`,
+        `Difficulty: ${commission.difficulty ?? "?"}`,
+        `Risk: ${capitalize(commission.risk)}`,
+        `Pay: ${commission.payout ?? "?"}C`,
+        `Cargo: ${commission.cargo ?? 0}`,
+        `Passengers: ${commission.passengers ?? 0}`,
+        `Distance: ${route.distance ?? "?"}`,
+        `Storms: ${percent(route.stormFrequency)}`,
+        `Resupply: ${percent(route.supplyFrequency)}`,
+        `Piracy: ${percent(route.piracyRisk)}`,
+    ]
 }
 
 function openCancelPrompt() {
@@ -107,6 +166,7 @@ if (menuMode === MODE.MAIN) {
                 //a commission's been taken, but nothing stops a player from
                 //skipping the Ship Builder entirely).
                 guiComponents.showPopUp("You don't own any ships!")
+                menuMode = MODE.NOTICE
             } else {
                 audioManager.playConfirmSound()
             }
@@ -117,16 +177,24 @@ if (menuMode === MODE.MAIN) {
             const result = crewManage.open()
             if (result === 1) {
                 audioManager.playCancelSound()
-                guiComponents.showPopUp("You do not have a crew!")
+                guiComponents.showPopUp("You don't have a crew!")
+                menuMode = MODE.NOTICE
             } else {
                 audioManager.playConfirmSound()
             }
             return
         }
 
+        if (selected === "Commission Info") {
+            audioManager.playConfirmSound()
+            menuMode = MODE.REVIEW_COMMISSION
+            return
+        }
+
         if (selected === "Depart!") {
             //TODO: starting the voyage goes here.
             audioManager.playCancelSound()
+            depart()
             return
         }
     }
@@ -161,6 +229,52 @@ if (menuMode === MODE.CONFIRM_CANCEL) {
         guiComponents.closePrompt()
         menuMode = MODE.MAIN
     }
+    return
+}
+//==================================================================================
+//Review Commission: read-only, full detail, closes on either Back or Confirm
+//==================================================================================
+if (menuMode === MODE.REVIEW_COMMISSION) {
+    if (inputHandler.isBack() || inputHandler.isConfirm()) {
+        audioManager.playCancelSound()
+        menuMode = MODE.MAIN
+        return
+    }
+}
+
+if (menuMode === MODE.DEPART_PROMPT) {
+        if (inputHandler.isBack()) {
+            audioManager.playCancelSound()
+            guiComponents.closePrompt()
+            menuMode = MODE.MAIN
+            return
+        }
+
+        const answer = guiComponents.updatePrompt()
+
+        if (answer === "yes") {
+            guiComponents.closePrompt()
+            audioManager.playChimeSound()
+            menuMode = null
+            // // Transition to your voyage/gameplay state
+            // transitionStateTo(gameState, "VOYAGE")
+            return
+        }
+
+        if (answer === "no") {
+            audioManager.playCancelSound()
+            guiComponents.closePrompt()
+            menuMode = MODE.MAIN
+        }
+        return
+    }
+
+if (menuMode === MODE.NOTICE) {
+    if (inputHandler.isConfirm() || inputHandler.isBack()) {
+        audioManager.playConfirmSound()
+        guiComponents.closePopUp()
+        menuMode = MODE.MAIN
+    }
 }
 
 }
@@ -177,5 +291,6 @@ export {
     crewCount,
     crewCapacity,
     activeCommissionTitle,
-    activeCommissionDescription
+    activeCommissionDescription,
+    activeCommissionStats
 }

@@ -6,6 +6,11 @@ function randomIntwithRange(min, max) {
     return Math.floor(Math.random() * (max - min + 1)) + min
 }
 
+function randomNumwithRange(min, max) {
+    const result = Math.random() * (max - min) + min;
+    return Number(result.toFixed(2));
+}
+
 //List Generator
 function generateList(amount, buildItem) {
     const list = []
@@ -16,4 +21,4 @@ function generateList(amount, buildItem) {
 }
 //============================================================================================
 
-export { randomIntwithRange, generateList }
+export { randomIntwithRange, randomNumwithRange, generateList }

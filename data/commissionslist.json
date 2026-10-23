@@ -7,6 +7,8 @@
         "payout": 800,
         "risk": "low",
         "description": "A merchant house needs saffron and pepper delivered before the monsoon season cuts off the route.",
+        "cargo": 450,
+        "passengers": 0,
         "route": {
             "distance": 100,
             "stormFrequency": 0.10,
@@ -22,6 +24,8 @@
         "payout": 650,
         "risk": "low",
         "description": "A colonial garrison needs lumber for barracks construction. Dull work, but the coin is reliable.",
+        "cargo": 750,
+        "passengers": 0,
         "route": {
             "distance": 80,
             "stormFrequency": 0.08,
@@ -37,6 +41,8 @@
         "payout": 700,
         "risk": "low",
         "description": "A small settlement is running thin on provisions. Straightforward waters, no complications expected.",
+        "cargo": 600,
+        "passengers": 0,
         "route": {
             "distance": 90,
             "stormFrequency": 0.08,
@@ -52,6 +58,8 @@
         "payout": 1050,
         "risk": "medium",
         "description": "Fine cloth consigned to a noble house. The route skirts contested waters — the cargo is insured, your hull is not.",
+        "cargo": 500,
+        "passengers": 0,
         "route": {
             "distance": 160,
             "stormFrequency": 0.15,
@@ -67,6 +75,8 @@
         "payout": 1100,
         "risk": "medium",
         "description": "A colonial militia is short on powder. Handle with care. A storm is not just an inconvenience on this run.",
+        "cargo": 400,
+        "passengers": 0,
         "route": {
             "distance": 150,
             "stormFrequency": 0.25,
@@ -82,6 +92,8 @@
         "payout": 1400,
         "risk": "high",
         "description": "No questions asked. No manifest filed. You did not read this notice.",
+        "cargo": 300,
+        "passengers": 0,
         "route": {
             "distance": 220,
             "stormFrequency": 0.15,
@@ -97,6 +109,8 @@
         "payout": 1350,
         "risk": "high",
         "description": "Three factions are fighting over the Eastern Reach and all three want this shipment. Only one commissioned you. The other two will not ask nicely.",
+        "cargo": 950,
+        "passengers": 0,
         "route": {
             "distance": 240,
             "stormFrequency": 0.20,
@@ -112,6 +126,8 @@
         "payout": 750,
         "risk": "low",
         "description": "A trading family relocating to a new port. They have luggage. A great deal of luggage.",
+        "cargo": 250,
+        "passengers": 4,
         "route": {
             "distance": 95,
             "stormFrequency": 0.08,
@@ -127,6 +143,8 @@
         "payout": 700,
         "risk": "low",
         "description": "A newly appointed official needs transport to his post. He will complain about the accommodations. Ignore him.",
+        "cargo": 50,
+        "passengers": 1,
         "route": {
             "distance": 85,
             "stormFrequency": 0.08,
@@ -142,6 +160,8 @@
         "payout": 950,
         "risk": "medium",
         "description": "Eight missionaries bound for uncharted territory. They are fearless in faith and helpless in a storm. Keep them alive.",
+        "cargo": 150,
+        "passengers": 8,
         "route": {
             "distance": 180,
             "stormFrequency": 0.30,
@@ -157,6 +177,8 @@
         "payout": 1000,
         "risk": "medium",
         "description": "A lord stripped of title needs quiet passage before his creditors find him. He is being followed. You were not told this upfront.",
+        "cargo": 100,
+        "passengers": 2,
         "route": {
             "distance": 155,
             "stormFrequency": 0.12,
@@ -172,6 +194,8 @@
         "payout": 1350,
         "risk": "high",
         "description": "A key witness in a high treason trial must arrive alive. Several parties have a strong interest in the contrary.",
+        "cargo": 80,
+        "passengers": 3,
         "route": {
             "distance": 210,
             "stormFrequency": 0.18,

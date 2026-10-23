@@ -23,11 +23,6 @@ const gameState = {
     // SHIP_BUILDER      — commission a ship to be built
     // DEPARTURE         — final prep before a taken commission's voyage
     // VOYAGE            — the journey loop, ticks and events
-
-    // EVENT:
-    // STATUS_CHANGE 
-    // PIRATE_RAID       — interrupts the voyage loop, previous saves return state
-    // PORT              — mid-voyage stop, limited resupply
     // GAME_OVER         — loss condition reached
 
 

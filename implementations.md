@@ -1,4 +1,21 @@
 Implementation To-Do-List:
+    IMPORTANT: Commission list json data struture changes:
+        - Make texture for the title atlas 
+
+
+        - /add passenger numbers and cargo numbers inside commission data
+
+        - /passenger slots and cargo slots must be considered must be checked before departing! Depart is denied until ship is changed
+            ex: check if available cargo slots from ship can fit the cargo demanded from the commission.
+
+        - /do player checks before you can open commissions menu (lmao, imagine going on a voyage without a ship)
+
+        - consider adding a quick-save functionality??
+        - write separate logic for the resupply shop??
+
+
+    - Add a repair option for ships in ship builder?
+
     - The pool runs out easily, maybe consider a refresh button or an automatic refresh when the whole list is used up.
 
     - Finish the commission menu, and get to writing the voyage.form.js and voyage.logic.js
@@ -28,11 +45,13 @@ Implementation To-Do-List:
     - Lastly, consider switching to RayJS ( Can't lmao, a full refactor is required. )
 
     DONE:
-    - Deal with the ship logic, regarding currentShip tracking /
+    - /full commission display or add a review skin for the whole commission
 
-    - Deal with the fact that changing ships changes the crew size, add a reserve /
+    - /Deal with the ship logic, regarding currentShip tracking 
 
-    - Once you are done with that, what are you gonna do about /
+    - /Deal with the fact that changing ships changes the crew size, add a reserve 
+
+    - /Once you are done with that, what are you gonna do about 
       when you switch ships.
 
     - /Display name instead of slot in the save select (Optional for the time being)

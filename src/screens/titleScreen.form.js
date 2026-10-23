@@ -5,7 +5,9 @@ let blinkTimer = 0
 let showStartPrompt = true
 
 function draw(gameState, font) {
-    textureLoader.drawBackground("bg0")
+    //I loved the scrolling background so much I just had to make it the title screen
+    textureLoader.drawVoyageBG("sky0")
+    textureLoader.drawTitle(80, 80, 2.0)
 
     blinkTimer += r.GetFrameTime()
     if (blinkTimer >= 0.5) {
@@ -15,11 +17,11 @@ function draw(gameState, font) {
 
 
 
-    r.DrawTextEx(font, "PROJECT EAST DUTCH", { x: 118, y: 180 }, 20, 2, r.RAYWHITE)
+    // r.DrawTextEx(font, "PROJECT EAST DUTCH", { x: 118, y: 180 }, 20, 2, r.RAYWHITE)
     r.DrawTextEx(font, "SCURVY InDev", {x: 10, y: 460}, 10, 2, r.RAYWHITE)
 
     if (showStartPrompt) {
-        r.DrawTextEx(font, "PRESS ENTER TO START", { x: 180, y: 350 }, 12, 2, r.RAYWHITE)
+        r.DrawTextEx(font, "PRESS ENTER TO START", { x: 180, y: 340 }, 12, 2, r.RAYWHITE)
     }
 }
 

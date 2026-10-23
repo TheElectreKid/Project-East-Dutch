@@ -1,0 +1,89 @@
+SPECIFICATION: NAUTICAL VOYAGE GAME LOOP
+
+1. Initialization & Memory Architecture
+
+* Quest Data Extension: A duration variable must be added to the quest data structure and updated accordingly before embarking.
+* Volatile Memory Handling: gameState and specifically loadedPlayerData must remain fully in volatile memory during the active voyage. They are only serialized/saved upon reaching specific milestones or ports.
+
+2. Time & Speed Mechanics
+
+* Base Tick: 4.0 seconds equals 1 in-game day. Days elapsed are recorded, and is calculated at the end
+* Speed Multipliers & Day Duration: Travel time is shortened depending on the ship's speed rating:
+• Speed 1.0: 10Du/day at Max Speed 
+• Speed 1.3: 13Du/day at Max Speed
+• Speed 1.5: 15Du/day at Max Speed
+
+Du = Distance Unit
+
+Medium Speed = Max Speed * 0.75
+Half Speed = Max Speed * 0.50
+
+NOTE: Traveling at max speed with durability below 40% will make the ship take damage overtime.
+
+3. Daily Resource Consumption & Crew Status Loop
+Every time an in-game day rolls over, the following systems update sequentially:
+
+* Resource Drain: Food and water are deducted based on total crew size and overall crew health. Typically, a generally healthy crew consumes fewer resources than a less healthy one.
+* Health Recovery: Crew members that used to be unhealthy will eventually recover to full health over 3 to 5 days (determined by RNG), with wages remaining unchanged.
+
+4. Daily Event RNG Phase
+When a day changes, an RNG check determines what event hits the ship. Depending on the commission's parameters, the RNG can be either kind or brutal.
+
+A. Pirate Raids
+
+* Appearance Formula:
+/ Event Chance % = Region Risk Level + ((Max Durability - Current Durability) / Ship Speed)
+/ Trigger Check: The game generates a random number between 1 and 100. If lower than the calculated Event Chance %, a raid triggers.
+* Player Choice: Bribe (very expensive amount) or Fight.
+* Combat Roll (1-100 minus [Ship Speed * 10]):
+• 1-20 (Escape): Nothing is lost.
+• 21-70 (Minor Skirmish): Lose 10-30 durability. Take cannon fire. Random crewmates take 5-15 health deduction.
+• 71-95 (Get Boarded): Lose 30-40 durability, cargo stolen (deduction), 15-20 health deduction.
+• 96-100 (Cooked): Lose 60+ durability and a chunk of gold.
+
+B. Weather Events
+Weather is random and risk-dependent. It primarily affects ship durability and water usage, and rarely crew health.
+* Calm Doldrums:
+• Effect: 0 durability lost. Reduces ship speed to 0.5 for the next 2 days.
+• Resource Impact: Crew consumes double water over distance.
+* Tropical Torrent:
+• Effect: 0 durability lost. 0 crew health lost.
+• Resource Impact: Heavy downpour allows rainwater collection; restores a flat amount of water.
+* Gale Force Winds:
+• Effect: Lose 5 durability. Dynamically increases speed stat by +0.3 for the day.
+• Resource Impact: Normal water usage.
+* Rough Swells:
+• Effect: Lose 10 to 15 durability.
+• Resource Impact: Normal water usage.
+* Saline Fog:
+• Effect: Lose 5 durability. Corrosion makes navigation difficult.
+• Resource Impact: Mist spoils barrels; lose 20% of current water resources.
+* The Perfect Tempest (Rare Severe Storm):
+• Effect: Lose 30 to 45 durability.
+• RNG Exception: If current durability is below 40, a random crewmate takes 20 damage from being swept across the deck.
+• Resource Impact: Ruptures storage; lose 30% of current water resources.
+
+C. Disease Events
+Disease is random, risk-dependent, and health-dependent.
+
+* Regular Diseases (Triggered if Crew Health < 60):
+• Scurvy: Loses 5 health every 4 days.
+• Ship Fever (Typhus): Loses 8 health every 5 days. Highly contagious (25% RNG chance to spread to another crewmate every 4 days if untreated).
+• Dysentery: Loses 10 health every 4 days. Increases entire ship's daily water resource drain by 1.5x.
+* Lethal Diseases (Triggered if Crew Health < 20):
+• Yellow Fever: Highly lethal. Loses 15 health every 2 days. Kills crewmate within 48-72 real-time seconds if health isn't manually restored.
+• Asiatic Cholera: Loses 20 health every 3 days. If health hits 0, they immediately die and are buried at sea.
+
+5. Voyage Settlement & Economics
+
+* Wages: Paid at the end of a voyage, completely deducted from total rewards.
+* Deductions: Applied if cargo or transported passengers are lost, scaled based on the region's risk level.
+
+6. Game Over & Permadeath Rules
+The game immediately triggers a Game Over if:
+
+* Ship durability drops below zero.
+* All crewmates die or mutiny.
+* The player goes bankrupt (rare).
+
+Consequence: Clear all active progress from memory since the last save point (no checkpoints or retries) and redirect straight to the main menu so the player must reload their save.

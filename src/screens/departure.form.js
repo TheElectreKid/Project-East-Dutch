@@ -4,6 +4,8 @@ import { guiComponents } from "../guiComponents.js"
 import { crewManage } from '../crew.js'
 import { shipManage } from '../ships.js'
 import {
+    menuMode,
+    MODE,
     mainMenuIndex,
     MENU_ITEMS,
     currentShipName,
@@ -12,10 +14,9 @@ import {
     crewCount,
     crewCapacity,
     activeCommissionTitle,
-    activeCommissionDescription
+    activeCommissionDescription,
+    activeCommissionStats
 } from './departure.logic.js'
-
-//No background tile of its own yet, bg5 belongs to the commission screen.
 
 function draw (gameState, font) {
 if (gameState.loadingScreen) {
@@ -35,6 +36,10 @@ else if (!gameState.loadingScreen) {
 
 function mainFormRender(font) {
     textureLoader.drawBackground("bg1")
+// Controls
+    r.DrawTextEx(font, "Move Sel: Arrow Keys", {x: 10, y: 430}, 10, 2, r.RAYWHITE)
+    r.DrawTextEx(font, "Select: Enter", {x: 10, y: 445}, 10, 2, r.RAYWHITE)
+    r.DrawTextEx(font, "Back: Esc", {x: 10, y: 460}, 10, 2, r.RAYWHITE)
 //==================================================================================
 // Title Holder
     guiComponents.drawPanel(30, 34, 280, 60)
@@ -79,19 +84,63 @@ function mainFormRender(font) {
     }
 
 //==================================================================================
-//This function below must not draw when crewManage or shipManage are drawing
+    //This block must not draw while crewManage or shipManage are open: both of
+    //them check the same shared prompt state and draw it themselves (at their
+    //own size/position), so drawing it here too would double it on screen.
     if (guiComponents.isPromptActive() && !crewManage.active && !shipManage.active) {
         guiComponents.drawPromptEx(font, 600, 110)
     }
+    if (guiComponents.isPopUpActive()) {
+        guiComponents.drawPopUp(font)
+    }
 
-    crewManage.draw(font) 
+    crewManage.draw(font)
     shipManage.draw(font)
 
+
+    drawReviewCommission(font)
+
 //==================================================================================
-// Controls
-    r.DrawTextEx(font, "Move Sel: Arrow Keys", {x: 10, y: 430}, 10, 2, r.RAYWHITE)
-    r.DrawTextEx(font, "Select: Enter", {x: 10, y: 445}, 10, 2, r.RAYWHITE)
-    r.DrawTextEx(font, "Back: Esc", {x: 10, y: 460}, 10, 2, r.RAYWHITE)
+}
+
+//==================================================================================
+// Review Commission overlay: darkened backdrop, one centered panel, full detail.
+// Self-contained like crewManage.draw()/shipManage.draw(), no-ops when closed.
+//==================================================================================
+function drawReviewCommission(font) {
+    if (menuMode !== MODE.REVIEW_COMMISSION) return
+
+    guiComponents.drawPanel(0, 0, guiComponents.screenWidth, guiComponents.screenHeight, {
+        borderEnabled: false,
+        fillColor: r.BLACK,
+        opacity: 0.45,
+    })
+
+    const panelX = 70, panelY = 40, panelW = 500, panelH = 400
+    guiComponents.drawPanel(panelX, panelY, panelW, panelH, { borderThickness: 3 })
+
+    const textX = panelX + 24
+    const textWidth = panelW - 48
+    let y = panelY + 18
+
+    for (const line of guiComponents.wrapText(font, activeCommissionTitle, 14, 2, textWidth)) {
+        r.DrawTextEx(font, line, { x: textX, y }, 14, 2, r.RAYWHITE)
+        y += 20
+    }
+    y += 10
+
+    for (const stat of activeCommissionStats) {
+        r.DrawTextEx(font, stat, { x: textX, y }, 11, 2, r.WHITE)
+        y += 17
+    }
+    y += 10
+
+    for (const line of guiComponents.wrapText(font, activeCommissionDescription, 10, 2, textWidth)) {
+        r.DrawTextEx(font, line, { x: textX, y }, 10, 2, r.WHITE)
+        y += 14
+    }
+
+    r.DrawTextEx(font, "Back: Esc", { x: textX, y: panelY + panelH - 24 }, 10, 2, r.RAYWHITE)
 }
 
 export { draw }

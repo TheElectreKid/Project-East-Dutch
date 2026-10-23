@@ -42,8 +42,8 @@ function mainFormRender(font) {
     r.DrawTextEx(font, "Commission List", { x: 30 + (280 - titleWidth) / 2, y: 57 }, 14, 2, r.RAYWHITE)
 
 //==================================================================================
-    guiComponents.drawPanel(50, 80, 300, 340)  //List Box
-    guiComponents.drawPanel(360, 80, 240, 340) //Description Box
+    guiComponents.drawPanel(50, 80, 300, 350)  //List Box
+    guiComponents.drawPanel(360, 80, 240, 350) //Description Box
 
 //==================================================================================
 // Front list: Difficulty
