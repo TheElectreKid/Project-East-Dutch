@@ -7,6 +7,8 @@ let showStartPrompt = true
 function draw(gameState, font) {
     //I loved the scrolling background so much I just had to make it the title screen
     textureLoader.drawVoyageBG("sky0")
+    textureLoader.drawWater(0, 300)
+
     textureLoader.drawTitle(80, 80, 2.0)
 
     blinkTimer += r.GetFrameTime()

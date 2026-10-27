@@ -8,6 +8,8 @@ saveDisplay.handleSaveDataNames()
 
 function draw(gameState, font) {
     textureLoader.drawVoyageBG("sky0")
+    textureLoader.drawWater(0, 300)
+    
     guiComponents.drawPanel(0, 0, guiComponents.screenWidth, guiComponents.screenHeight, {
         borderEnabled: false,
         fillColor: r.BLACK,
