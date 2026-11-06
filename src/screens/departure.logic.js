@@ -5,6 +5,7 @@ import { guiComponents } from '../guiComponents.js'
 import { playerCurrent } from '../player.js'
 import { crewHiring, crewManage } from '../crew.js'
 import { shipManage } from '../ships.js'
+import { voyage } from '../voyage.js'
 
 //Final prep before a taken commission's voyage. The menu itself is just four
 //items; "Change Ship" and "Manage Crew" both defer entirely to their own
@@ -257,7 +258,9 @@ if (menuMode === MODE.DEPART_PROMPT) {
             audioManager.playChimeSound()
             menuMode = null
             // // Transition to your voyage/gameplay state
-            // transitionStateTo(gameState, "VOYAGE")
+            voyage.initVoyage()
+            gameState.resetLoadingScreen()
+            transitionStateTo(gameState, "VOYAGE")
             return
         }
 

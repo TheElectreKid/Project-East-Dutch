@@ -1,4 +1,19 @@
 import r from 'raylib'
+import { gameState } from '../gameState.js';
+import { textureLoader } from '../texture.js';
+import { guiComponents } from '../guiComponents.js';
+import { 
+    water, 
+    voyage, 
+    voyageStates, 
+    weatherStates,
+    menuStates,
+    currentMenu,
+    ACTION_MENU,
+    ACTION_MENU_INDEX 
+} from './voyage.logic.js'
+
+
 
 function draw(gameState, font) {
 if (gameState.loadingScreen) {
@@ -16,11 +31,103 @@ else if (!gameState.loadingScreen) {
 }
 
 function mainFormRender(font) {
-    //This is where the game will be rendered display wise
+switch (voyage.currentWeather) {
+    case weatherStates.FAIR_WINDS:
+        textureLoader.drawVoyageBG('sky0')
+        break
+    case weatherStates.CALM_DOLDRUMS:
+        textureLoader.drawVoyageBG('sky0')
+        break
+    case weatherStates.TROPICAL_TORRENT:
+        textureLoader.drawVoyageBG('sky1')
+        break
+    case weatherStates.GALE_FORCE_WINDS:
+        textureLoader.drawVoyageBG('sky3')
+        break
+    case weatherStates.ROUGH_SWELLS:
+        textureLoader.drawVoyageBG('sky3')
+        break
+    case weatherStates.SALINE_FOG:
+        textureLoader.drawVoyageBG('sky2')
+        break
+    case weatherStates.TEMPEST:
+        textureLoader.drawVoyageBG('sky3')
+        break
+}
+    textureLoader.drawShip(voyage.shipName, 180, 0, 1.2, undefined, true)
+    textureLoader.drawWater()
+
+if (voyage.currentState === voyageStates.DOCK) {
+    textureLoader.bgScrollSpeed(0.05)
+
+    
+}
+
+if (voyage.currentState === voyageStates.TRAVELING) {
+    textureLoader.bgScrollSpeed(voyage.shipSpeed)
+}
+
+//=================================================================================
+//Menu rendered regardless of voyage state
+    guiComponents.drawPanel(16, 320, 240, 140)
+    guiComponents.drawMenuList(ACTION_MENU, ACTION_MENU_INDEX, 26, 340, 24, font, {
+                fontSize: 14,
+                selectedColor: r.YELLOW,
+                selector: ">"
+    })
+
+    //Status Display
+    guiComponents.drawPanel(260, 320, 360, 140)
+    
+    //Ship Durability & Speed (Two-column split)
+    r.DrawTextEx(font, `Ship Durability:`, {x: 280, y: 330}, 10, 2, r.WHITE)
+    r.DrawTextEx(font, `${voyage.shipDurability}/${voyage.shipMaxDurability}`, {x: 280, y: 346}, 10, 2, r.WHITE)
+    
+    r.DrawTextEx(font, `Ship Speed:`, {x: 480, y: 330}, 10, 2, r.WHITE)
+    r.DrawTextEx(font, `${voyage.shipSpeed}`, {x: 480, y: 346}, 10, 2, r.WHITE)
+    
+    //Overall Crew Health
+    r.DrawTextEx(font, `Overall Crew Health: ${voyage.getMeanHealth()}`, {x: 280, y: 362}, 10, 2, r.WHITE)
+    
+    //Weather & Supply Use (Meager, Filling, Barebones)
+    r.DrawTextEx(font, `Weather: ${voyage.displayWeather()}`, {x: 280, y: 378}, 10, 2, r.WHITE)
+    r.DrawTextEx(font, `Rations: ${voyage.displaySupplyUse()}`, {x: 280, y: 394}, 10, 2, r.WHITE)
+    
+    
+    r.DrawTextEx(font, `Day: ${voyage.daysElapsed}`, {x: 280, y: 410}, 10, 2, r.WHITE)
+    r.DrawTextEx(font, `Distance: ${voyage.distanceTraveled}/${voyage.distanceToCover}`, {x: 380, y: 410}, 10, 2, r.WHITE)
+    
+    r.DrawTextEx(font, `Next Supply: Placeholder`, {x: 280, y: 426}, 10, 2, r.WHITE)
+    
+
+//=================================================================================
+
+//Render other menus on top of the main action menu
+if (currentMenu === menuStates.SUPPLY) {
+    //First Menu is 'Supplies', 'Supply Usage: ', 
+    //'Supplies' list the items in the inventory
+    //'Supply Usage' Opens a menu to switch the usage from Filling, to Meager or Barely
+}
+//=================================================================================
+if (currentMenu === menuStates.REPAIR) {
+    //Though not really yet implemented, the items required and how much is based on ship type and durability level
+    //Ex: Schooner at 50% Durability only needs wood and sail cloth, but a brig needs wood, sail cloth and other items
+}
+//=================================================================================
+if (currentMenu === menuStates.STATUS) {
+    //Opens the status screen that displays the status of the crew with more detail
+    //Medicine can be used here to cure illnesses, but does not heal crew entirely
+
+}
+//=================================================================================
+//Event Screens
+//Displays on top of all other menus and backgrounds
 
 
 
 
+//=================================================================================
+    
 }
 
 }

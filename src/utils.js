@@ -11,6 +11,14 @@ function randomNumwithRange(min, max) {
     return Number(result.toFixed(2));
 }
 
+function calculateMean(array) {
+  let sum = 0; // Initialize total to 0 to avoid NaN errors
+  for (const num of array) {
+    sum += num;
+  }
+  return sum / array.length;
+}
+
 //List Generator
 function generateList(amount, buildItem) {
     const list = []
@@ -21,4 +29,4 @@ function generateList(amount, buildItem) {
 }
 //============================================================================================
 
-export { randomIntwithRange, randomNumwithRange, generateList }
+export { randomIntwithRange, randomNumwithRange, generateList, calculateMean}

@@ -1,11 +1,11 @@
 import { gameState } from "./gameState.js"
 import { playerCurrent } from "./player.js"
-import { randomIntwithRange, randomNumwithRange } from "./utils.js"
+import { randomIntwithRange, randomNumwithRange, calculateMean } from "./utils.js"
 import r from 'raylib'
 
 const voyageStates = Object.freeze({
-    TRAVELING: 0,
-    DOCK: 1,
+    DOCK: 0,
+    TRAVELING: 1,
     PIRATE_RAID: 2,
     DISEASE_EVENT: 3,
     WEATHER_EVENT: 4,
@@ -49,6 +49,12 @@ const weatherStates = Object.freeze({
     TEMPEST: 6
 })
 
+const supplyUseStates = Object.freeze({
+    BARELY: 0,
+    MEAGER: 1,
+    FILLING: 2
+})
+
 const voyage = {
     //Commission fields
     commissionTitle: "",
@@ -58,6 +64,7 @@ const voyage = {
     risk: "",
     description: "",
     distanceToCover: 0, //Mutable must be in numbers though
+    distanceTraveled: 0,
     stormFrequency: 0.0,
     supplyFrequency: 0.0,
     piracyRisk: 0.0,
@@ -70,17 +77,18 @@ const voyage = {
     shipMaxDurability: 0,
     shipDurability: 0,
     crewMates: {},
-    speedInDistanceUnits: 0,
     maxCargo: 0, 
     maxPassengers: 0,
     currCargo: 0,
     currPassengers: 0,
 
     //Voyage State fields
-    currentState: voyageStates.TRAVELING,
+    currentState: voyageStates.DOCK,
     currentWeather: weatherStates.FAIR_WINDS, 
+    supplyUse: supplyUseStates.FILLING,
     gameSecs: 0,
     eventTrigger: false,
+    lastDaysElapsed: 0,
     daysElapsed: 0,
     distanceCovered: 0,
     messageLog: "",
@@ -88,6 +96,7 @@ const voyage = {
 
     initVoyage() {
         // --- Guard Clauses ---
+        
         
         // 1. Validate game state and active commission
         if (!gameState?.activeCommission) {
@@ -102,7 +111,7 @@ const voyage = {
         }
 
         // 3. Validate player data and current ship information
-        if (!playerCurrent?.loadedPlayerData || !playerCurrent?.currentShip) {
+        if (!playerCurrent?.loadedPlayerData || !playerCurrent?.loadedPlayerData.currentShip) {
             console.error("Initialization aborted: Player data or current ship information is missing.");
             return false;
         }
@@ -113,18 +122,8 @@ const voyage = {
         this.difficulty = gameState.activeCommission.difficulty
         this.payout = gameState.activeCommission.payout
 
-        switch (gameState.activeCommission.risk) {
-            case "low":
-                return this.risk = 0
-            case "medium":
-                return this.risk = 1
-            case "high":
-                return this.risk = 2
-            case "very high":
-                return this.risk = 3
-            default:
-                return this.risk = 0
-        }
+        const riskLevels = { "low": 0, "medium": 1, "high": 2, "very high": 3 };
+        this.risk = riskLevels[gameState.activeCommission.risk] ?? 0;
 
         this.description = gameState.activeCommission.description
         this.currCargo = gameState.activeCommission.cargo
@@ -139,34 +138,52 @@ const voyage = {
         // Ship data 
         this.inventory = playerCurrent.loadedPlayerData.inventory
         this.crewMates = playerCurrent.loadedPlayerData.crewMates
-        this.shipName = playerCurrent.currentShip.name
-        this.shipDefaultSpeed = playerCurrent.currentShip.speed
+        this.shipName = playerCurrent.loadedPlayerData.currentShip.name
+        this.shipDefaultSpeed = playerCurrent.loadedPlayerData.currentShip.speed
         this.shipSpeed = this.shipDefaultSpeed
-        this.shipMaxDurability = playerCurrent.currentShip.durability
+        this.shipMaxDurability = playerCurrent.loadedPlayerData.currentShip.durability
         this.shipDurability = this.shipMaxDurability
-        this.maxCargo = playerCurrent.currentShip.cargo
-        this.maxPassengers = playerCurrent.currentShip.passengers
+        this.maxCargo = playerCurrent.loadedPlayerData.currentShip.cargo
+        this.maxPassengers = playerCurrent.loadedPlayerData.currentShip.passengers
 
         return 0;
     },
 
     updateVoyage() {
-        if (this.currentState !== voyageStates.TRAVELING) {
-            // Dispatch to whichever event's update is active, and stop here
-            return
-        }
+        const lastSec = Math.floor(this.gameSecs)
 
         //Set gameSecs as the primary tracker for time
         this.gameSecs += r.GetFrameTime()
 
-        //Every four seconds, a day will have passed
+        //Even when not moving, time must still pass. 
+        //Every twenty-four seconds, a day will have passed
         if (this.gameSecs >= 24) {
             this.gameSecs = 0
             this.lastDaysElapsed = this.daysElapsed
             this.daysElapsed++
-            this.eventTrigger = true
         }
 
+        //Update distance travelled ONLY during TRAVELING state
+        if (voyage.currentState === voyageStates.TRAVELING) {
+            //During travel state, add the distance travelled from the ship's speed. The math is 1:1!
+            if (Math.floor(this.gameSecs) > lastSec) {
+                this.distanceTraveled = this.distanceTraveled + this.shipSpeed
+            }
+            //If a day has passed during the travel state, set eventTrigger to true
+            if (this.daysElapsed > this.lastDaysElapsed) { 
+                this.eventTrigger = true
+            }
+        }
+
+        //Normal Events when a day elapses
+        if (this.daysElapsed > this.lastDaysElapsed) { 
+            //Days heal crewmates slowly
+            this.healCrewMates()
+        }
+
+
+        //Event Triggers ==========================================================
+        //Needs more work since it does only the pirate event immediatly lmao
         if (this.eventTrigger) {
             //Events Picker
             //Picks what event "could" happen
@@ -174,25 +191,35 @@ const voyage = {
             switch (eventIdx) {
                 case 0:
                     //SAFE! NOTHING HAPPENS
+                    {
                     this.eventTrigger = false
                     return
+                    }
                 case 1: 
                     //PIRATE RAID, Roll RNG
+                    {
                     this.eventRoll(1)
                     this.eventTrigger = false
                     return
+                    }
                 case 2:
                     //DISEASE EVENT, Roll RNG
+                    {
                     this.eventRoll(2)
                     this.eventTrigger = false
                     return
+                    }
                 case 3:
                     //WEATHER EVENT, Roll RNG
+                    {
                     this.eventRoll(3)
                     this.eventTrigger = false
                     return
+                    }
             }   
         }
+
+
     },
 
     log(text) {
@@ -238,6 +265,67 @@ const voyage = {
                 voyage.currentState = voyageStates.WEATHER_EVENT
                 return weatherUpdate()
         }
+    },
+
+    healCrewMates() {
+        //Heals all crewMates based on supply use state
+        //Though I havent implemented it yet, but this should use items like Food and Water
+        switch (this.supplyUse) {
+            case supplyUseStates.BARELY: {
+                Object.values(this.crewMates).forEach(crew => {
+                crew.health = Math.min(100, crew.health + 2);
+                });
+            }
+            case supplyUseStates.MEAGER: {
+                Object.values(this.crewMates).forEach(crew => {
+                crew.health = Math.min(100, crew.health + 4);
+                });
+            }
+            case supplyUseStates.FILLING: {
+                Object.values(this.crewMates).forEach(crew => {
+                crew.health = Math.min(100, crew.health + 6);
+                });
+            }
+        }
+    },
+
+    displayWeather() {
+        switch (this.currentWeather) {
+            case weatherStates.FAIR_WINDS:
+                return "Fair Winds"
+            case weatherStates.CALM_DOLDRUMS:
+                return "Calm Doldrums"
+            case weatherStates.TROPICAL_TORRENT:
+                return "Tropical Torrent"
+            case weatherStates.GALE_FORCE_WINDS:
+                return "Gale Force Winds"
+            case weatherStates.ROUGH_SWELLS:
+                return "Rough Swells"
+            case weatherStates.SALINE_FOG:
+                return "Saline Fog"
+            case weatherStates.TEMPEST:
+                return "TEMPEST!"
+        }
+    },
+
+    displaySupplyUse() {
+        switch (this.supplyUse) {
+            case supplyUseStates.BARELY:
+                return "Barely"
+            case supplyUseStates.MEAGER:
+                return "Meager"
+            case supplyUseStates.FILLING:
+                return "Filling!"
+        }
+    },
+
+    getMeanHealth() {
+        //Gets the average crew health
+        const crewHealths = Object.values(this.crewMates).map(crew => crew.health)
+        if (!crewHealths) {
+            console.log("Could not receive the crewHealths array!")
+        }
+        return calculateMean(crewHealths)
     },
 
     getDiseaseRiskFactor() {
@@ -448,4 +536,4 @@ function diseaseUpdate() {
 
 //========================================================================================
 
-export { voyageStates, voyage }
+export { voyageStates, weatherStates, voyage }

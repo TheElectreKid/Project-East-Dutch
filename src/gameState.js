@@ -45,8 +45,8 @@ const gameState = {
     
             this.loadSec += r.GetFrameTime()
 
-            //Default loading time is 8, set to 1 if needed when debugging
-            if (this.loadingIndex == 2) {
+            //Default loading time is 4, set to 1 if needed when debugging
+            if (this.loadingIndex == 1) {
                 this.loadingScreen = false
             }
             if (this.loadSec >= 1) {

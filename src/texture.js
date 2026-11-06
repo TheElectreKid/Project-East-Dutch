@@ -1,5 +1,7 @@
 import r from 'raylib'
 import { ASSETS } from './paths.js'
+import { phyEngine } from './physics.js'
+import { waterProperties, water} from './water.js'
 import path from 'path'
 
 
@@ -45,7 +47,7 @@ const textureLoader = {
     skyAtlasProperties: {
         TILE_W: 1280, 
         TILE_H: 240,
-        BG_COUNT: 3,
+        BG_COUNT: 4,
     },
 
     shipTiles: {},
@@ -100,6 +102,8 @@ const textureLoader = {
         return
     },
 
+
+
     drawTitle(x, y, scale, options = {}) {
         const {
             defW = 237,
@@ -117,53 +121,22 @@ const textureLoader = {
 
         )
     },
-
-    waterProperties: {
-        x: 0,
-        y: 290,
-        width: 420,
-        height: 120,
-
-        textureWidth: 480,
-        textureHeight: 120,
-        scale: 1.8,
-
-        scrollOffsetX: 0,
-        scrollDirection: -1,
-        scrollSpeed: 1,
-
-        waveAmplitude: 4,
-        waveSpeed: 2.5,
-
-        waveLayers: [
-            { frequency: 0.035, speed: 1.0, amplitude: 1.0 },
-            { frequency: 0.071, speed: 1.4, amplitude: 0.35 },
-            { frequency: 0.013, speed: 0.6, amplitude: 0.65 }
-        ],
-
-        tint: { r: 35, g: 130, b: 240, a: 255 },
-
-        rimlight: {
-            enabled: true,
-            color: { r: 225, g: 225, b: 255, a: 200 },
-            thickness: 1.5
-        }
-    },
-
+//======================================================================================================================================
+//======================================================================================================================================
+// Water-drawing related stuff... 
     // Flips both the tile scroll AND the wave travel direction together,
     // so reversing the current never looks like the texture and the
     // ripples disagreeing with each other.
-    reverseWaterDirection() {
-        this.waterProperties.scrollDirection *= -1;
-    },
-
     drawWater() {
-        const p = this.waterProperties;
+        //==================================================================================================
+        const p = waterProperties;
+        const phy = phyEngine.waterPhysProperties
         const dt = r.GetFrameTime();
-        const time = r.GetTime() * p.waveSpeed;
+        const time = r.GetTime() * phy.waveSpeed;
 
         const tileWidth = p.textureWidth * p.scale;
         const tileHeight = p.height * p.scale;
+        //==================================================================================================
 
         // Move the tiles continuously
         p.scrollOffsetX +=
@@ -176,40 +149,27 @@ const textureLoader = {
         // Draw enough copies to cover the viewport
         const firstX = p.x - p.scrollOffsetX;
         const tileCount = Math.ceil(p.width / p.textureWidth) + 2;
-
+        
+        //==================================================================================================
         for (let tile = 0; tile < tileCount; tile++) {
             const tileX = firstX + tile * tileWidth;
-
-            for (
-                let x = Math.max(tileX, p.x);
-                x < Math.min(tileX + tileWidth, p.x + p.width * p.scale);
-                x += 6 * p.scale
-            ) {
+            //======================================================================================================
+            for (let x = Math.max(tileX, p.x); x < Math.min(tileX + tileWidth, p.x + p.width * p.scale); x += 6 * p.scale) {
                 const localX = (x - tileX) / p.scale;
-                const sliceW = Math.min(
-                    6,
-                    p.textureWidth - localX,
-                    (p.x + p.width * p.scale - x) / p.scale
-                );
-
+                const sliceW = Math.min(6, p.textureWidth - localX, (p.x + p.width * p.scale - x) / p.scale );
+                //==================================================================================================
                 if (sliceW <= 0) continue;
-
+                //==================================================================================================
                 const waveX = (x - p.x) / p.scale;
-
+                //==================================================================================================
                 // scrollDirection multiplied into the time term here too,
                 // so wave travel direction matches the tile scroll direction
-                const waveY = p.waveLayers.reduce(
-                    (sum, wave) =>
-                        sum +
-                        Math.sin(
-                            waveX * wave.frequency -
-                            time * wave.speed * p.scrollDirection
-                        ) *
-                        p.waveAmplitude *
-                        wave.amplitude,
-                    0
+                //==================================================================================================
+                const waveY = phy.waveLayers.reduce(
+                    (sum, wave) => sum + Math.sin(waveX * wave.frequency - time * wave.speed * p.scrollDirection) 
+                    * phy.waveAmplitude * wave.amplitude, 0
                 );
-
+                //==================================================================================================
                 r.DrawTexturePro(
                     this.waterAtlas,
                     {
@@ -228,7 +188,7 @@ const textureLoader = {
                     0,
                     p.tint
                 );
-
+                //==================================================================================================
                 if (p.rimlight.enabled) {
                     r.DrawRectangleRec(
                         {
@@ -240,23 +200,78 @@ const textureLoader = {
                         p.rimlight.color
                     );
                 }
+                //==================================================================================================
             }
+            //======================================================================================================
+        }
+        //==================================================================================================
+    },
+
+//======================================================================================================================================
+//======================================================================================================================================
+//Ship drawing. Renders ships.
+    drawShip(ship, x, y, scale = 1, rotation = 0.0, physicsToggle = false) {
+        const ships = {'Sloop': 'ship0', 'Schooner': 'ship1', 'Brig': 'ship2'}
+        const shipSelected = ships[ship] 
+
+
+        if (!physicsToggle) {
+            const tile = this.shipTiles[shipSelected]
+            r.DrawTexturePro(
+                this.shipAtlas,
+                tile,
+                {x, y, width: tile.width * scale, height: tile.height * scale},
+                {x: 0, y: 0},
+                rotation,
+                r.WHITE
+            )
+        }
+        if (physicsToggle) {
+            const tile = this.shipTiles[shipSelected];
+            const scaledWidth = tile.width * scale;
+            const scaledHeight = tile.height * scale;
+
+            // 1. Find the center X of the ship in the world
+            const shipCenterX = x + scaledWidth / 2;
+
+            // 2. Get the water height right under the center of the ship
+            const waterY = water.getWaterHeightAt(shipCenterX);
+
+            // 3. Calculate wave slope by sampling slightly left and right of the ship
+            const sampleOffset = scaledWidth * 0.25;
+            const hLeft = water.getWaterHeightAt(shipCenterX - sampleOffset);
+            const hRight = water.getWaterHeightAt(shipCenterX + sampleOffset);
+            
+            // Slope = rise over run -> convert radians to degrees for Raylib
+            const slope = (hRight - hLeft) / (sampleOffset * 2);
+            const rotation = Math.atan(slope) * (180 / Math.PI);
+
+            // 4. Position the ship so its waterline sits nicely into the waves
+            // Adjust the multiplier (e.g., 0.75) depending on how deep you want the hull to sink
+            const shipY = waterY - (scaledHeight * 0.85);
+
+            // 5. Draw using the center as the origin point for smooth rotation
+            r.DrawTexturePro(
+                this.shipAtlas,
+                tile,
+                { 
+                    x: shipCenterX, 
+                    y: shipY + scaledHeight / 2, 
+                    width: scaledWidth, 
+                    height: scaledHeight 
+                },
+                { 
+                    x: scaledWidth / 2, 
+                    y: scaledHeight / 2 
+                },
+                rotation,
+                r.WHITE
+            );
         }
     },
-
-    drawShip(ship, x, y, scale = 1, rotation = 0.0) {
-        const tile = this.shipTiles[ship]
-        r.DrawTexturePro(
-            this.shipAtlas,
-            tile,
-            {x, y, width: tile.width * scale, height: tile.height * scale},
-            {x: 0, y: 0},
-            rotation,
-            r.WHITE
-        )
-    },
-
-
+//======================================================================================================================================
+//======================================================================================================================================
+//Background/Backdrop rendering.
     drawBackground(bg) {
         r.DrawTexturePro(
             this.bgAtlas,
@@ -269,17 +284,22 @@ const textureLoader = {
     },
 
     bgAnimProperties: {
+        enableScrolling: true,
         scrollOffsetX: 0, 
         scrollSpeed: 1.0,
         maxScrollWidth: 0,
     },
 
-    drawVoyageBG(bg) {
+    bgScrollSpeed(speed) {
+        return this.bgAnimProperties.scrollSpeed = speed
+    },
+
+    drawVoyageBG(skyBG) {
         const frameTime = r.GetFrameTime()
         this.bgAnimProperties.maxScrollWidth = 1280
         let currentFrameX = this.bgAnimProperties.scrollOffsetX
 
-        const skyTileCopy = {...this.skyTiles[bg]}
+        const skyTileCopy = {...this.skyTiles[skyBG]}
         
         skyTileCopy.x = skyTileCopy.x + currentFrameX
         
@@ -292,12 +312,17 @@ const textureLoader = {
             r.WHITE
         )
 
-        this.bgAnimProperties.scrollOffsetX = currentFrameX + (frameTime * this.bgAnimProperties.scrollSpeed * 10)
+        // Only update scroll offset if scrolling is enabled
+        if (this.bgAnimProperties.enableScrolling) {
+            this.bgAnimProperties.scrollOffsetX = currentFrameX + (frameTime * this.bgAnimProperties.scrollSpeed * 10)
 
-        if (this.bgAnimProperties.maxScrollWidth <= this.bgAnimProperties.scrollOffsetX) {
-            this.bgAnimProperties.scrollOffsetX = 0
+            if (this.bgAnimProperties.maxScrollWidth <= this.bgAnimProperties.scrollOffsetX) {
+                this.bgAnimProperties.scrollOffsetX = 0
+            }
         }
-    },
+    }
+//======================================================================================================================================
+//======================================================================================================================================
 }
 
 export { textureLoader }
