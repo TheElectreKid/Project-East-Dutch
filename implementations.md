@@ -1,15 +1,8 @@
 Implementation To-Do-List:
+    IMPORTANT: Make a dev testing mode
+
+
     IMPORTANT: Commission list json data struture changes:
-        - Make texture for the title atlas 
-
-
-        - /add passenger numbers and cargo numbers inside commission data
-
-        - /passenger slots and cargo slots must be considered must be checked before departing! Depart is denied until ship is changed
-            ex: check if available cargo slots from ship can fit the cargo demanded from the commission.
-
-        - /do player checks before you can open commissions menu (lmao, imagine going on a voyage without a ship)
-
         - consider adding a quick-save functionality??
         - write separate logic for the resupply shop??
 
@@ -45,6 +38,15 @@ Implementation To-Do-List:
     - Lastly, consider switching to RayJS ( Can't lmao, a full refactor is required. )
 
     DONE:
+    - /Make texture for the title atlas 
+
+    - /add passenger numbers and cargo numbers inside commission data
+
+    - /passenger slots and cargo slots must be considered must be checked before departing! Depart is denied until ship is changed
+        ex: check if available cargo slots from ship can fit the cargo demanded from the commission.
+
+    - /do player checks before you can open commissions menu (lmao, imagine going on a voyage without a ship)
+
     - /full commission display or add a review skin for the whole commission
 
     - /Deal with the ship logic, regarding currentShip tracking 

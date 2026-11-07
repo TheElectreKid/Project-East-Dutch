@@ -16,6 +16,8 @@ function draw(gameState, font) {
         borderEnabled: false,
         fillColor: r.BLACK,
         opacity: 0.45,
+        rounded: false,
+        gradient: false
     })
 
     r.DrawTextEx(font, "SAVE SELECT", { x: 100, y: 160 }, 16, 2, r.RAYWHITE)

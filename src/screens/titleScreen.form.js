@@ -1,5 +1,7 @@
 import r from 'raylib'
 import { textureLoader } from '../texture.js'
+import { guiComponents } from '../guiComponents.js'
+import { DEV_MODE } from '../debug.js'
 
 let blinkTimer = 0
 let showStartPrompt = true
@@ -24,6 +26,9 @@ function draw(gameState, font) {
 
     // r.DrawTextEx(font, "PROJECT EAST DUTCH", { x: 118, y: 180 }, 20, 2, r.RAYWHITE)
     r.DrawTextEx(font, "SCURVY InDev", {x: 10, y: 460}, 10, 2, r.RAYWHITE)
+    if (DEV_MODE) {
+        r.DrawTextEx(font, "PRESS F2 to DEBUG GAMEPLAY!", {x: 10, y: 440}, 10, 2, r.RAYWHITE)
+    }
 
     if (showStartPrompt) {
         r.DrawTextEx(font, "PRESS ENTER TO START", { x: 180, y: 340 }, 12, 2, r.RAYWHITE)

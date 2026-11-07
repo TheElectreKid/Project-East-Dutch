@@ -1,6 +1,7 @@
 import { gameState } from "./gameState.js"
 import { playerCurrent } from "./player.js"
 import { randomIntwithRange, randomNumwithRange, calculateMean } from "./utils.js"
+import { supplyShop, supplyItemData} from "./supply.js"
 import r from 'raylib'
 
 const voyageStates = Object.freeze({
@@ -94,6 +95,10 @@ const voyage = {
     messageLog: "",
     messageBool: false,
 
+    //Voyage Display fields
+    invDisplayList: [],
+    invDisplayNames: [],
+
     initVoyage() {
         // --- Guard Clauses ---
         
@@ -135,7 +140,8 @@ const voyage = {
         this.supplyFrequency = route.supplyFrequency
         this.piracyRisk = route.piracyRisk
 
-        // Ship data 
+        // Ship data
+        
         this.inventory = playerCurrent.loadedPlayerData.inventory
         this.crewMates = playerCurrent.loadedPlayerData.crewMates
         this.shipName = playerCurrent.loadedPlayerData.currentShip.name
@@ -308,6 +314,23 @@ const voyage = {
         }
     },
 
+    openSupplyList() {
+        const masterTable = supplyShop.readMasterTable()
+        this.invDisplayList = Object.entries(this.inventory).map(([id, quantity]) => {
+            const found = Object.values(masterTable).find(entry => entry.id === parseInt(id))
+            if (found) {
+                return {
+                    name: found.name,
+                    description: found.description,
+                    quantity: quantity
+                }
+            }
+            return "Unknown"
+        })
+
+        this.invDisplayNames = this.invDisplayList.map(item => item.name)
+    },
+
     displaySupplyUse() {
         switch (this.supplyUse) {
             case supplyUseStates.BARELY:
@@ -430,7 +453,7 @@ function weatherUpdate() {
                 }
 
                 //Lose 30% of current water reserves
-                const waterId = 1
+                const waterId = supplyShop.lookupItemID['water']
                 const currentWater = voyage.inventory[waterId] ?? 0
                 voyage.inventory[waterId] = Math.floor(currentWater * 0.7)
             }

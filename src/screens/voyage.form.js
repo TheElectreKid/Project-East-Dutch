@@ -10,7 +10,10 @@ import {
     menuStates,
     currentMenu,
     ACTION_MENU,
-    ACTION_MENU_INDEX 
+    ACTION_MENU_INDEX,
+    SUPPLY_LIST,
+    SUPPLY_LIST_INDEX,
+    ITEM_DESC
 } from './voyage.logic.js'
 
 
@@ -107,6 +110,22 @@ if (currentMenu === menuStates.SUPPLY) {
     //First Menu is 'Supplies', 'Supply Usage: ', 
     //'Supplies' list the items in the inventory
     //'Supply Usage' Opens a menu to switch the usage from Filling, to Meager or Barely
+    guiComponents.drawPanel(0, 0, guiComponents.screenWidth, guiComponents.screenHeight, 
+        {fillColor: r.BLACK, opacity: 0.3, borderEnabled: false, gradient: false}
+    )
+
+    guiComponents.drawPanel(50, 30, 300, 280)
+    guiComponents.drawPanel(360, 30, 240, 170)
+
+    guiComponents.drawMenuList(SUPPLY_LIST, SUPPLY_LIST_INDEX, 60, 45, 20, font, { 
+            fontSize: 12,
+            selectedColor: r.YELLOW,
+            selector: ">"
+    })
+
+    guiComponents.drawPanel(16, 320, 610, 140)
+    guiComponents.drawParagraphBox(ITEM_DESC, 36, 340, 200, font)
+    //NOTE: IT displays the wrong description bruh
 }
 //=================================================================================
 if (currentMenu === menuStates.REPAIR) {

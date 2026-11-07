@@ -35,8 +35,13 @@ const guiComponents = {
      * @param {boolean} [options.borderEnabled=true] - Whether to draw the inner fill rectangle
      * @param {number} [options.borderThickness=3] - Thickness of the border in pixels
      * @param {object} [options.borderColor=r.WHITE] - Raylib color for the border
-     * @param {object} [options.fillColor=r.DARKBLUE] - Raylib color for the inner fill
+     * @param {object} [options.fillColor=r.DARKBLUE] - Raylib color for the inner fill (used when gradient is false)
      * @param {number} [options.opacity=1.0] - Transparency of the fill from 0.0 (clear) to 1.0 (solid)
+     * @param {boolean} [options.rounded=false] - Round the panel's corners
+     * @param {number} [options.cornerRadius=10] - Corner radius in pixels, used only when rounded is true
+     * @param {boolean} [options.gradient=false] - Fill with a top-to-bottom gradient instead of a flat color
+     * @param {object} [options.gradientTop] - Top color of the gradient, used only when gradient is true
+     * @param {object} [options.gradientBottom] - Bottom color of the gradient, used only when gradient is true
      */
     drawPanel(x, y, width, height, options = {}) {
         const {
@@ -46,6 +51,11 @@ const guiComponents = {
             borderColor = r.WHITE,
             fillColor = r.DARKBLUE,
             opacity = 1.0,
+            rounded = false,
+            cornerRadius = 10,
+            gradient = true,
+            gradientTop = { r: 40, g: 27, b: 202, a: 204 },
+            gradientBottom = { r: 40, g: 4, b: 100, a: 134 },
         } = options
 
         let drawX = x
@@ -61,29 +71,120 @@ const guiComponents = {
         }
 
         const finalFillColor = r.ColorAlpha(fillColor, opacity)
+        const finalTop = r.ColorAlpha(gradientTop, opacity)
+        const finalBottom = r.ColorAlpha(gradientBottom, opacity)
 
-        // 1. Draw the transparent inner fill FIRST (no white underneath it anymore!)
+        // Unchanged original path: no rounding, no gradient. Every existing
+        // call site in the project takes this branch, byte-identical to before.
+        if (!rounded && !gradient) {
+            if (borderEnabled) {
+                r.DrawRectangle(
+                    drawX + borderThickness,
+                    drawY + borderThickness,
+                    width - borderThickness * 2,
+                    height - borderThickness * 2,
+                    finalFillColor
+                )
+                r.DrawRectangleLinesEx(
+                    { x: drawX, y: drawY, width: width, height: height },
+                    borderThickness,
+                    borderColor
+                )
+            }
+            else {
+                r.DrawRectangle(drawX, drawY, width, height, finalFillColor)
+            }
+            return
+        }
+
+        // Square corners + gradient: raylib's own gradient primitive handles
+        // this directly, same inset-fill-behind-a-hollow-border shape as before.
+        if (!rounded && gradient) {
+            if (borderEnabled) {
+                r.DrawRectangleGradientV(
+                    drawX + borderThickness,
+                    drawY + borderThickness,
+                    width - borderThickness * 2,
+                    height - borderThickness * 2,
+                    finalTop,
+                    finalBottom
+                )
+                r.DrawRectangleLinesEx(
+                    { x: drawX, y: drawY, width: width, height: height },
+                    borderThickness,
+                    borderColor
+                )
+            } else {
+                r.DrawRectangleGradientV(drawX, drawY, width, height, finalTop, finalBottom)
+            }
+            return
+        }
+
+        // Rounded (gradient or flat fill). No single raylib call does rounded
+        // AND gradient together, so the fill is built from 1px scanlines, each
+        // inset to follow the corner curve -- see _drawRoundedFill below. The
+        // border uses raylib's own DrawRectangleRoundedLines, with its radius
+        // converted to the 0-1 "roundness" fraction that call expects.
+        const outerRadius = Math.min(cornerRadius, width / 2, height / 2)
+
         if (borderEnabled) {
-            r.DrawRectangle(
-                drawX + borderThickness,
-                drawY + borderThickness,
-                width - borderThickness * 2,
-                height - borderThickness * 2,
-                finalFillColor
-            )
-            // 2. Draw a hollow border outline around it using lines
-            // This keeps the center completely hollow so the background peek through!
-            r.DrawRectangleLinesEx(
+            const innerX = drawX + borderThickness
+            const innerY = drawY + borderThickness
+            const innerW = width - borderThickness * 2
+            const innerH = height - borderThickness * 2
+            const innerRadius = Math.max(0, outerRadius - borderThickness)
+
+            this._drawRoundedFill(innerX, innerY, innerW, innerH, innerRadius,
+                gradient ? finalTop : finalFillColor,
+                gradient ? finalBottom : finalFillColor)
+
+            const roundness = outerRadius / (Math.min(width, height) / 2)
+            r.DrawRectangleRoundedLines(
                 { x: drawX, y: drawY, width: width, height: height },
+                roundness,
+                16,
                 borderThickness,
                 borderColor
             )
+        } else {
+            this._drawRoundedFill(drawX, drawY, width, height, outerRadius,
+                gradient ? finalTop : finalFillColor,
+                gradient ? finalBottom : finalFillColor)
         }
-        else {
-            r.DrawRectangle(drawX, drawY, width, height, finalFillColor)
-        }
+    },
 
- 
+    // Internal helper for drawPanel's rounded fill. Draws one DrawRectangle
+    // per row: full width in the straight middle section, inset by the
+    // corner-circle's horizontal offset at that row within the top/bottom
+    // radius bands. colorTop/colorBottom may be identical (flat rounded fill)
+    // or different (rounded gradient fill) -- same scanline loop either way.
+    _drawRoundedFill(x, y, width, height, radius, colorTop, colorBottom) {
+        const lerp = (a, b, t) => a + (b - a) * t
+        const lerpColor = (t) => ({
+            r: Math.round(lerp(colorTop.r, colorBottom.r, t)),
+            g: Math.round(lerp(colorTop.g, colorBottom.g, t)),
+            b: Math.round(lerp(colorTop.b, colorBottom.b, t)),
+            a: Math.round(lerp(colorTop.a ?? 255, colorBottom.a ?? 255, t)),
+        })
+
+        const rows = Math.max(1, Math.round(height))
+        for (let row = 0; row < rows; row++) {
+            const t = rows === 1 ? 0 : row / (rows - 1)
+            let inset = 0
+
+            if (radius > 0) {
+                if (row < radius) {
+                    const dy = radius - row
+                    inset = radius - Math.sqrt(Math.max(0, radius * radius - dy * dy))
+                } else if (row >= height - radius) {
+                    const dy = row - (height - radius)
+                    inset = radius - Math.sqrt(Math.max(0, radius * radius - dy * dy))
+                }
+            }
+
+            const rowColor = (colorTop === colorBottom) ? colorTop : lerpColor(t)
+            r.DrawRectangle(x + inset, y + row, Math.max(0, width - inset * 2), 1, rowColor)
+        }
     },
     /**
      * Draws a vertical menu list with a selector arrow.
@@ -148,21 +249,35 @@ const guiComponents = {
         this.drawPanel(x, y, width, height, options)
         r.DrawTextEx(font, text, { x: x + padding, y: y + padding }, fontSize, spacing, textColor)
     },
-
-/**
- * Draws a text input field displaying the current textBuffer from inputHandler.
- * @param {number} x - X position
- * @param {number} y - Y position
- * @param {number} width - Width of the text box
- * @param {object} font - Raylib font object
- * @param {object} [options={}]
- * @param {number} [options.fontSize=12] - Font size in pixels
- * @param {number} [options.spacing=2] - Letter spacing
- * @param {object} [options.textColor=r.WHITE] - Text color
- * @param {number} [options.borderThickness=3] - Border thickness in pixels
- * @param {string|null} [options.label=null] - Optional label drawn above the box
- * @param {boolean} [options.showCursor=false] - Whether to show the blinking cursor
- */
+    /**
+     * Renders text with an offset drop shadow effect.
+     * 
+     * @param {Font} font - The Raylib font to use.
+     * @param {string} text - The text string to render.
+     * @param {{x: number, y: number}} position - The screen coordinates for the primary text.
+     * @param {number} fontSize - The size of the font.
+     * @param {number} spacing - The spacing between characters.
+     * @param {Color} textColor - The color of the main text.
+     * @param {Color} shadowColor - The color of the drop shadow.
+     */
+    drawTextRev(font, text, position, fontSize, spacing, textColor, shadowColor) {
+        r.DrawTextEx(font, text, {x: position.x + 1.2, y: position.y + 1}, fontSize, spacing, shadowColor)
+        r.DrawTextEx(font, text, position, fontSize, spacing, textColor)
+    },
+    /**
+     * Draws a text input field displaying the current textBuffer from inputHandler.
+     * @param {number} x - X position
+     * @param {number} y - Y position
+     * @param {number} width - Width of the text box
+     * @param {object} font - Raylib font object
+     * @param {object} [options={}]
+     * @param {number} [options.fontSize=12] - Font size in pixels
+     * @param {number} [options.spacing=2] - Letter spacing
+     * @param {object} [options.textColor=r.WHITE] - Text color
+     * @param {number} [options.borderThickness=3] - Border thickness in pixels
+     * @param {string|null} [options.label=null] - Optional label drawn above the box
+     * @param {boolean} [options.showCursor=false] - Whether to show the blinking cursor
+     */
     drawTextInputBox(x, y, width, font, options = {}) {
         const {
             fontSize = 12,

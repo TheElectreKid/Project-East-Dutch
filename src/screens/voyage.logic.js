@@ -17,8 +17,18 @@ export const menuStates = Object.freeze({
 })
 
 export let currentMenu = menuStates.ACTION
+
 export const ACTION_MENU = ['Hoist Sails', 'Supplies', 'Repair Ship', 'Status']
 export let ACTION_MENU_INDEX = 0
+
+export const SUPPLY_MENU_A = ['Supply List', 'Supply Usage']
+export let SUPPLY_MENU_A_INDEX = 0
+
+export const SUPPLY_LIST =  voyage.invDisplayNames
+export let SUPPLY_LIST_INDEX = 0
+
+export let ITEM_SEL = null
+export let ITEM_DESC = ""
 
 //=================================================================================
 //=================================================================================
@@ -60,6 +70,7 @@ if (currentMenu === menuStates.ACTION) {
                 if (inputHandler.isConfirm()) {
                     audioManager.playSelectSound()
                     currentMenu = menuStates.SUPPLY
+                    voyage.openSupplyList()
                 }
                 break
             }
@@ -78,6 +89,18 @@ if (currentMenu === menuStates.ACTION) {
                 break
             }
         }
+}
+
+if (currentMenu === menuStates.SUPPLY) {
+    ITEM_SEL = voyage.invDisplayList[SUPPLY_LIST_INDEX]
+    ITEM_DESC = ITEM_SEL.description
+
+
+    if (inputHandler.isBack()) {
+        audioManager.playCancelSound()
+        currentMenu = menuStates.ACTION
+    }
+
 }
 //=================================================================================
 // Surface Game Logic
