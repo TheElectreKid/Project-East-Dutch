@@ -50,10 +50,9 @@ function mainFormRender(font) {
     r.DrawTextEx(font, "Ship:", { x: 80, y: 100 }, 14, 2, r.RAYWHITE);
     r.DrawTextEx(font, "Cost:", { x: 260, y: 100 }, 14, 2, r.RAYWHITE);
 
-    guiComponents.drawMenuList(shipNameList, shipListIndex, 60, 120, 20, font, { fontSize: 14, selectedColor: r.YELLOW, selector: ">" });
+    guiComponents.drawDynamicList(shipNameList, shipListIndex, 60, 120, 520, 260, font, {fontSize: 14, selectedColor: r.YELLOW, selector: ">"})
 
-    guiComponents.drawMenuList(shipPriceList, shipListIndex, 280, 120, 20, font, { fontSize: 14, selectedColor: r.YELLOW, selector: "" });
-
+    guiComponents.drawDynamicList(shipPriceList, shipListIndex, 280, 120, 100, 260, font, {fontSize: 14, selectedColor: r.YELLOW, selector: ""})
 
 //==================================================================================
 // Ship Information

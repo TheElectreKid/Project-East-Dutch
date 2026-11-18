@@ -79,6 +79,10 @@ const playerCurrent = {
         catch (error) {
             console.error("Unable to delete save data!", error)
         }
+    },
+
+    clearPlayerCurrent() {
+        playerCurrent.loadedPlayerData = null
     }
 }
 

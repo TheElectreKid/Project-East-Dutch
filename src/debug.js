@@ -10,8 +10,8 @@ export const DEV_MODE = true
 export function devJumpToVoyage() {
     if (!DEV_MODE) return
 
+    gameState.clearGlobalGameState()
     console.log("[DEV MODE] Bypassing setup... Launching instant voyage test.")
-
     // 1. Set up a dummy active commission
     gameState.activeCommission = {
         title: "Test Run to Port Caldera",

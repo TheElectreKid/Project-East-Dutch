@@ -11,7 +11,12 @@ import {
     currentMenu,
     ACTION_MENU,
     ACTION_MENU_INDEX,
+    SUPPLY_MENU_A,
+    SUPPLY_MENU_A_INDEX,
+    SUPPLY_MENU_STATE,
+    SUPPLY_STATES,
     SUPPLY_LIST,
+    SUPPLY_QTY_LIST,
     SUPPLY_LIST_INDEX,
     ITEM_DESC
 } from './voyage.logic.js'
@@ -107,26 +112,49 @@ if (voyage.currentState === voyageStates.TRAVELING) {
 
 //Render other menus on top of the main action menu
 if (currentMenu === menuStates.SUPPLY) {
-    //First Menu is 'Supplies', 'Supply Usage: ', 
-    //'Supplies' list the items in the inventory
-    //'Supply Usage' Opens a menu to switch the usage from Filling, to Meager or Barely
-    guiComponents.drawPanel(0, 0, guiComponents.screenWidth, guiComponents.screenHeight, 
-        {fillColor: r.BLACK, opacity: 0.3, borderEnabled: false, gradient: false}
-    )
+    if (SUPPLY_MENU_STATE === SUPPLY_STATES.SELECT) {
+        guiComponents.drawPanel(30, 34, 580, 60)
+        guiComponents.drawMenuListRow(SUPPLY_MENU_A, SUPPLY_MENU_A_INDEX, 
+                280, 50, 50, 20, 60, font, {
+                fontSize: 14,
+                selectedColor: r.YELLOW,
+                selector: ">"
+        })
+    }
 
-    guiComponents.drawPanel(50, 30, 300, 280)
-    guiComponents.drawPanel(360, 30, 240, 170)
-
-    guiComponents.drawMenuList(SUPPLY_LIST, SUPPLY_LIST_INDEX, 60, 45, 20, font, { 
+    if (SUPPLY_MENU_STATE === SUPPLY_STATES.SUPPLY_LIST) {
+        //Background Color
+        guiComponents.drawPanel(0, 0, guiComponents.screenWidth, guiComponents.screenHeight, 
+            {fillColor: r.BLACK, opacity: 0.3, borderEnabled: false, gradient: false}
+        )
+        
+        guiComponents.drawPanel(50, 80, 540, 220) //Supply List Panel
+        
+        guiComponents.drawPanel(16, 320, 610, 140) //Description List Panel
+        
+        r.DrawTextEx(font, "Item:", {x: 80, y: 90}, 12, 2, r.RAYWHITE)
+        r.DrawTextEx(font, "Qty:", {x: 270, y: 90}, 12, 2, r.RAYWHITE)
+        
+        //Supply List Text
+        guiComponents.drawDynamicList(SUPPLY_LIST, SUPPLY_LIST_INDEX, 60, 110, 190, 220, font, { 
+            lineHeight: 20,
             fontSize: 12,
             selectedColor: r.YELLOW,
             selector: ">"
-    })
-
-    guiComponents.drawPanel(16, 320, 610, 140)
-    guiComponents.drawParagraphBox(ITEM_DESC, 36, 340, 200, font)
-    //NOTE: IT displays the wrong description bruh
+        })
+        //Qty List Text
+        guiComponents.drawDynamicList(SUPPLY_QTY_LIST, SUPPLY_LIST_INDEX, 270, 110, 65, 220, font, { 
+            lineHeight: 20,
+            fontSize: 12,
+            selectedColor: r.YELLOW,
+            selector: ""
+        })
+        
+        guiComponents.drawParagraphBox(ITEM_DESC, 36, 340, 200, font)
+    }
+    
 }
+
 //=================================================================================
 if (currentMenu === menuStates.REPAIR) {
     //Though not really yet implemented, the items required and how much is based on ship type and durability level

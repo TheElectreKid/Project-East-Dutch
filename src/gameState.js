@@ -1,5 +1,7 @@
 import r from 'raylib'
 import { inputHandler } from './input/inputHandler.js'
+import { voyage } from './screens/voyage.logic.js'
+import { playerCurrent } from './player.js'
 import { update as updateTitleScreen } from './screens/titleScreen.logic.js'
 import { update as updateSaveSelect } from './screens/saveSelect.logic.js'
 import { update as updatePreparation } from './screens/preparation.logic.js'
@@ -64,6 +66,8 @@ const gameState = {
         this.loadingScreen = true
         this.loadingIndex = 0
         this.loadSec = 0
+        playerCurrent.clearPlayerCurrent()
+        voyage.clearVoyageStates()
         inputHandler.clearTextBuffer()
     }
 }

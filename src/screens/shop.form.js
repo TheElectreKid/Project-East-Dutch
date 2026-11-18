@@ -62,17 +62,21 @@ if (shopMode === "BUY_MODE" || shopMode === "BUY_PROMPT" || shopMode === "POST_B
 
     r.DrawTextEx(font, "Cost:", {x:260, y:100}, 14, 2, r.RAYWHITE)
 
-    guiComponents.drawMenuList(shopNameList, shopListIndex, 60, 120, 20, font, { 
+    guiComponents.drawDynamicList(shopNameList, shopListIndex, 60, 120, 280, 320, font, {
+            lineHeight: 20,
             fontSize: 14,
             selectedColor: r.YELLOW,
-            selector: ">"
+            spacing: 2,
+            selector: ">",
         }
     )
 
-    guiComponents.drawMenuList(shopPriceList, shopListIndex, 280, 120, 20, font, {
-        fontSize: 14,
-        selectedColor: r.YELLOW,
-        selector: ""
+    guiComponents.drawDynamicList(shopPriceList, shopListIndex, 280, 120, 65, 320, font, {
+            lineHeight: 20,
+            fontSize: 14,
+            selectedColor: r.YELLOW,
+            spacing: 2,
+            selector: "",
         }
     )
 }
@@ -111,19 +115,24 @@ if (shopMode === "SELL_MODE" || shopMode === "SELL_PROMPT" || shopMode === "POST
 
     r.DrawTextEx(font, "Qty:", {x:270, y:100}, 14, 2, r.RAYWHITE)
 
-    guiComponents.drawMenuList(sellNameList, sellListIndex, 60, 120, 20, font, { 
+    guiComponents.drawDynamicList(sellNameList, sellListIndex, 60, 120, 280, 320, font, {
+            lineHeight: 20,
             fontSize: 14,
             selectedColor: r.YELLOW,
-            selector: ">"
+            spacing: 2,
+            selector: ">",
         }
     )
 
-    guiComponents.drawMenuList(sellQtyList, sellListIndex, 280, 120, 20, font, {
-        fontSize: 14,
-        selectedColor: r.YELLOW,
-        selector: ""
+    guiComponents.drawDynamicList(sellQtyList, sellListIndex, 280, 120, 65, 320, font, {
+            lineHeight: 20,
+            fontSize: 14,
+            selectedColor: r.YELLOW,
+            spacing: 2,
+            selector: "",
         }
     )
+
 }
 //==================================================================================
 if (shopMode === "SELL_PROMPT" || shopMode === "POST_SELL") {

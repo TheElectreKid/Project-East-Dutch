@@ -5,7 +5,7 @@ import { guiComponents } from "../guiComponents.js"
 import { audioManager } from "../audio.js"
 import { randomIntwithRange } from "../utils.js"
 
-import { voyage, voyageStates, weatherStates } from "../voyage.js"
+import { voyage, voyageStates, weatherStates, supplyUseStates } from "../voyage.js"
 import { water } from "../water.js"
 
 export const menuStates = Object.freeze({
@@ -21,14 +21,18 @@ export let currentMenu = menuStates.ACTION
 export const ACTION_MENU = ['Hoist Sails', 'Supplies', 'Repair Ship', 'Status']
 export let ACTION_MENU_INDEX = 0
 
-export const SUPPLY_MENU_A = ['Supply List', 'Supply Usage']
+export const SUPPLY_MENU_A = ['Supply List', 'Change Rations']
+export let SUPPLY_MENU_STATE = 0
+export const SUPPLY_STATES = Object.freeze({SELECT: 1, SUPPLY_LIST: 2, MODE: 3})
 export let SUPPLY_MENU_A_INDEX = 0
 
-export const SUPPLY_LIST =  voyage.invDisplayNames
+export let SUPPLY_LIST = voyage.invDisplayNames
+export let SUPPLY_QTY_LIST = voyage.invDisplayQtys
 export let SUPPLY_LIST_INDEX = 0
 
+
 export let ITEM_SEL = null
-export let ITEM_DESC = ""
+export let ITEM_DESC = " "
 
 //=================================================================================
 //=================================================================================
@@ -70,10 +74,12 @@ if (currentMenu === menuStates.ACTION) {
                 if (inputHandler.isConfirm()) {
                     audioManager.playSelectSound()
                     currentMenu = menuStates.SUPPLY
-                    voyage.openSupplyList()
+                    SUPPLY_MENU_STATE = SUPPLY_STATES.SELECT
+                    return
                 }
                 break
             }
+
             case 2: {
                 if (inputHandler.isConfirm()) {
                     audioManager.playSelectSound()
@@ -92,15 +98,74 @@ if (currentMenu === menuStates.ACTION) {
 }
 
 if (currentMenu === menuStates.SUPPLY) {
-    ITEM_SEL = voyage.invDisplayList[SUPPLY_LIST_INDEX]
-    ITEM_DESC = ITEM_SEL.description
+    //=========================================================================
+    if (SUPPLY_MENU_STATE === SUPPLY_STATES.SELECT) {
+        if (inputHandler.isBack()) {
+            audioManager.playCancelSound()
+            currentMenu = menuStates.ACTION
+        }
+        //=========================================================================
+        if (inputHandler.isLeft()) {
+            audioManager.playSelectSound()
+            SUPPLY_MENU_A_INDEX = Math.max(0, SUPPLY_MENU_A_INDEX - 1)
+        }
 
-
-    if (inputHandler.isBack()) {
-        audioManager.playCancelSound()
-        currentMenu = menuStates.ACTION
+        if (inputHandler.isRight()) {
+            audioManager.playSelectSound()
+            SUPPLY_MENU_A_INDEX = Math.min(SUPPLY_MENU_A.length - 1, SUPPLY_MENU_A_INDEX + 1)
+        }
+        //======================================================================================voyage====
+        // Supply Mode Selection
+        if (SUPPLY_MENU_A_INDEX === 0) {
+            if (inputHandler.isConfirm()) {
+                audioManager.playSelectSound()
+                SUPPLY_MENU_STATE = SUPPLY_STATES.SUPPLY_LIST
+                voyage.openSupplyList()
+                SUPPLY_LIST = voyage.invDisplayNames
+                SUPPLY_QTY_LIST = voyage.invDisplayQtys
+                SUPPLY_LIST_INDEX = 0
+            }
+        } else if (SUPPLY_MENU_A_INDEX === 1) {
+            if (inputHandler.isConfirm()) {
+                audioManager.playSelectSound()
+                const state = voyage.supplyUse
+                switch (state) {
+                    case supplyUseStates.BARELY: {
+                        voyage.supplyUse = + voyage.supplyUse + 1
+                        break
+                    }
+                    case supplyUseStates.MEAGER: {
+                        voyage.supplyUse = + voyage.supplyUse + 1
+                        break
+                    }
+                    case supplyUseStates.FILLING: {
+                        voyage.supplyUse = supplyUseStates.BARELY
+                        break
+                    }
+                }
+            }
+        }
     }
+    //=========================================================================
+    if (SUPPLY_MENU_STATE === SUPPLY_STATES.SUPPLY_LIST) {
+        ITEM_SEL = voyage.invDisplayList[SUPPLY_LIST_INDEX]
+        ITEM_DESC = ITEM_SEL.description
+        if (inputHandler.isBack()) {
+            audioManager.playCancelSound()
+            SUPPLY_MENU_STATE = SUPPLY_STATES.SELECT
+        }
 
+        if (inputHandler.isUp()) {
+            audioManager.playSelectSound()
+            SUPPLY_LIST_INDEX = Math.max(0, SUPPLY_LIST_INDEX - 1)
+        }
+
+        if (inputHandler.isDown()) {
+            audioManager.playSelectSound()
+            SUPPLY_LIST_INDEX = Math.min(SUPPLY_LIST.length - 1, SUPPLY_LIST_INDEX + 1)
+        }
+    }
+    //=========================================================================
 }
 //=================================================================================
 // Surface Game Logic

@@ -1,5 +1,4 @@
 Implementation To-Do-List:
-    IMPORTANT: Make a dev testing mode
 
 
     IMPORTANT: Commission list json data struture changes:
@@ -38,6 +37,8 @@ Implementation To-Do-List:
     - Lastly, consider switching to RayJS ( Can't lmao, a full refactor is required. )
 
     DONE:
+    - / IMPORTANT: Make a dev testing mode
+    
     - /Make texture for the title atlas 
 
     - /add passenger numbers and cargo numbers inside commission data

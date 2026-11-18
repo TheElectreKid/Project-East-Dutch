@@ -1,7 +1,6 @@
 import r from 'raylib'
 import { audioManager } from './audio.js'
 import { inputHandler } from './input/inputHandler.js'
-import { text } from 'express'
 
 const _prompt = {
     active: false,
@@ -223,7 +222,82 @@ const guiComponents = {
             r.DrawTextEx(font, item, { x: x + selectorWidth, y: itemY }, fontSize, spacing, color)
         })
     },
+    /**
+     * Draws a scrollable vertical menu list constrained to a viewport box.
+     * Automatically scrolls to keep selectedIndex in view and truncates overflowing labels.
+     * @param {string[]} items - Array of menu item labels
+     * @param {number} selectedIndex - Index of the currently selected item
+     * @param {number} x - X position of the viewport
+     * @param {number} y - Y position of the viewport
+     * @param {number} width - Maximum width of the viewport in pixels
+     * @param {number} height - Maximum height of the viewport in pixels
+     * @param {object} font - Raylib font object
+     * @param {object} [options={}]
+     * @param {number} [options.lineHeight=20] - Vertical spacing between items in pixels
+     * @param {number} [options.fontSize=12] - Font size in pixels
+     * @param {number} [options.spacing=2] - Letter spacing
+     * @param {object} [options.textColor=r.WHITE] - Color for unselected items
+     * @param {object} [options.selectedColor=r.YELLOW] - Color for the selected item and selector
+     * @param {string} [options.selector=">"] - Selector character(s)
+     * @param {boolean} [options.showScrollIndicators=true] - Show ▲ / ▼ arrows when items overflow
+     */
+    drawDynamicList(items, selectedIndex, x, y, width, height, font, options = {}) {
+        const {
+            lineHeight = 20,
+            fontSize = 12,
+            spacing = 2,
+            textColor = r.WHITE,
+            selectedColor = r.YELLOW,
+            selector = ">",
+            showScrollIndicators = true,
+        } = options
 
+        if (!items || items.length === 0) return
+
+        const selectorWidth = selector !== ""
+            ? r.MeasureTextEx(font, selector, fontSize, spacing).x + 8
+            : 0
+        const maxTextWidth = Math.max(0, width - selectorWidth - 14)
+
+        // 1. Calculate how many items fit inside the viewport height
+        const maxVisible = Math.max(1, Math.floor(height / lineHeight))
+
+        // 2. Compute scroll offset so selectedIndex always stays inside the window
+        let scrollOffset = 0
+        if (selectedIndex >= maxVisible) {
+            scrollOffset = selectedIndex - maxVisible + 1
+        }
+        scrollOffset = Math.min(scrollOffset, Math.max(0, items.length - maxVisible))
+
+        // 3. Slice only the visible items and render them relative to the top of the viewport
+        const visibleItems = items.slice(scrollOffset, scrollOffset + maxVisible)
+
+        visibleItems.forEach((item, visibleIdx) => {
+            const actualIndex = scrollOffset + visibleIdx
+            const itemY = y + visibleIdx * lineHeight
+            const isSelected = actualIndex === selectedIndex
+            const color = isSelected ? selectedColor : textColor
+
+            if (isSelected && selector !== "") {
+                r.DrawTextEx(font, selector, { x: x, y: itemY }, fontSize, spacing, selectedColor)
+            }
+
+            const safeLabel = this.fitText(font, String(item), fontSize, spacing, maxTextWidth)
+            r.DrawTextEx(font, safeLabel, { x: x + selectorWidth, y: itemY }, fontSize, spacing, color)
+        })
+
+        // 4. Optional up/down overflow indicators on the right edge
+        if (showScrollIndicators && items.length > maxVisible) {
+            const indicatorX = x + width - 10
+            if (scrollOffset > 0) {
+                r.DrawTextEx(font, "^", { x: indicatorX, y: y }, fontSize, spacing, textColor)
+            }
+            if (scrollOffset + maxVisible < items.length) {
+                const bottomY = y + (maxVisible - 1) * lineHeight
+                r.DrawTextEx(font, "v", { x: indicatorX, y: bottomY }, fontSize, spacing, textColor)
+            }
+        }
+    },
     /**
      * Draws a panel with text inside it.
      * @param {string} text - Text to display inside the box

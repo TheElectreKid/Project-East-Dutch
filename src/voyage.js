@@ -98,6 +98,7 @@ const voyage = {
     //Voyage Display fields
     invDisplayList: [],
     invDisplayNames: [],
+    invDisplayQtys: [], 
 
     initVoyage() {
         // --- Guard Clauses ---
@@ -325,11 +326,13 @@ const voyage = {
                     quantity: quantity
                 }
             }
-            return "Unknown"
+            return { name: "Unknown", description: "No description.", quantity: quantity }
         })
 
         this.invDisplayNames = this.invDisplayList.map(item => item.name)
+        this.invDisplayQtys = this.invDisplayList.map(item => String(item.quantity))
     },
+
 
     displaySupplyUse() {
         switch (this.supplyUse) {
@@ -373,6 +376,50 @@ const voyage = {
         }
 
         return crewMate.health
+    },
+    clearVoyageStates() {
+        // Commission fields
+        this.commissionTitle = ""
+        this.type = ""
+        this.difficulty = ""
+        this.payout = 0
+        this.risk = ""
+        this.description = ""
+        this.distanceToCover = 0
+        this.distanceTraveled = 0
+        this.stormFrequency = 0.0
+        this.supplyFrequency = 0.0
+        this.piracyRisk = 0.0
+
+        // Player fields (cleared or defaulted)
+        this.inventory = {}
+        this.shipName = ""
+        this.shipDefaultSpeed = 0
+        this.shipSpeed = 0
+        this.shipMaxDurability = 0
+        this.shipDurability = 0
+        this.crewMates = {}
+        this.maxCargo = 0
+        this.maxPassengers = 0
+        this.currCargo = 0
+        this.currPassengers = 0
+
+        // Voyage State fields
+        this.currentState = voyageStates.DOCK
+        this.currentWeather = weatherStates.FAIR_WINDS
+        this.supplyUse = supplyUseStates.FILLING
+        this.gameSecs = 0
+        this.eventTrigger = false
+        this.lastDaysElapsed = 0
+        this.daysElapsed = 0
+        this.distanceCovered = 0
+        this.messageLog = ""
+        this.messageBool = false
+
+        // Voyage Display fields
+        this.invDisplayList = []
+        this.invDisplayNames = []
+        this.invDisplayQtys = []
     },
 }
 
@@ -461,6 +508,7 @@ function weatherUpdate() {
             return }    
             
     }
+
 }
 
 //========================================================================================
@@ -559,4 +607,4 @@ function diseaseUpdate() {
 
 //========================================================================================
 
-export { voyageStates, weatherStates, voyage }
+export { voyageStates, weatherStates, supplyUseStates, voyage }
