@@ -2,6 +2,16 @@ import r from 'raylib'
 import { audioManager } from './audio.js'
 import { inputHandler } from './input/inputHandler.js'
 
+// guiComponents is the only few pieces of mega sized pieces of code that is actually purely A.I generated with a few edits there 
+// and there. Now I could code everything here myself one by one at a time but doing so would take me forever. 
+// OR a really really really long time.
+// if I'm being honest I could've done it myself. But well, I don't have alot of time.
+
+// That said, I may attempt this again from scratch without A.I assistance since this whole engine is still technically experimental
+// and I might write a new engine myself from scratch... WITH a big maybe. Assuming I actually make it as a software engineer. 
+
+const _listScrollOffsets = new Map()
+
 const _prompt = {
     active: false,
     message: null,
@@ -250,6 +260,7 @@ const guiComponents = {
             selectedColor = r.YELLOW,
             selector = ">",
             showScrollIndicators = true,
+            id = `${x}_${y}`, // Optional explicit ID if two lists share coordinates
         } = options
 
         if (!items || items.length === 0) return
@@ -262,12 +273,20 @@ const guiComponents = {
         // 1. Calculate how many items fit inside the viewport height
         const maxVisible = Math.max(1, Math.floor(height / lineHeight))
 
-        // 2. Compute scroll offset so selectedIndex always stays inside the window
-        let scrollOffset = 0
-        if (selectedIndex >= maxVisible) {
+        // 2. Retrieve previous scrollOffset and only shift when selection leaves the window
+        let scrollOffset = _listScrollOffsets.get(id) ?? 0
+
+        if (selectedIndex < scrollOffset) {
+            // Scrolled above the top visible item: pull viewport up
+            scrollOffset = selectedIndex
+        } else if (selectedIndex >= scrollOffset + maxVisible) {
+            // Scrolled below the bottom visible item: push viewport down
             scrollOffset = selectedIndex - maxVisible + 1
         }
-        scrollOffset = Math.min(scrollOffset, Math.max(0, items.length - maxVisible))
+
+        // Clamp in case the items array shrunk since the last frame
+        scrollOffset = Math.max(0, Math.min(scrollOffset, Math.max(0, items.length - maxVisible)))
+        _listScrollOffsets.set(id, scrollOffset)
 
         // 3. Slice only the visible items and render them relative to the top of the viewport
         const visibleItems = items.slice(scrollOffset, scrollOffset + maxVisible)

@@ -1,6 +1,6 @@
 import { gameState } from "./gameState.js"
 import { playerCurrent } from "./player.js"
-import { randomIntwithRange, randomNumwithRange, calculateMean } from "./utils.js"
+import { randomIntwithRange, randomNumwithRange, calculateMean, getPercentage} from "./utils.js"
 import { supplyShop, supplyItemData} from "./supply.js"
 import r from 'raylib'
 
@@ -56,6 +56,14 @@ const supplyUseStates = Object.freeze({
     FILLING: 2
 })
 
+const shipTypes = Object.freeze({
+    NONE: -1,
+    SLOOP: 0,
+    SCHOONER: 1,
+    BRIG: 2
+})
+
+//#region Voyage Object
 const voyage = {
     //Commission fields
     commissionTitle: "",
@@ -73,6 +81,7 @@ const voyage = {
     //Player fields
     inventory: {},
     shipName: "",
+    shipType: shipTypes.NONE,
     shipDefaultSpeed: 0,
     shipSpeed: 0,
     shipMaxDurability: 0,
@@ -102,8 +111,7 @@ const voyage = {
 
     initVoyage() {
         // --- Guard Clauses ---
-        
-        
+    
         // 1. Validate game state and active commission
         if (!gameState?.activeCommission) {
             console.error("Initialization aborted: No active commission found in game state.");
@@ -146,6 +154,23 @@ const voyage = {
         this.inventory = playerCurrent.loadedPlayerData.inventory
         this.crewMates = playerCurrent.loadedPlayerData.crewMates
         this.shipName = playerCurrent.loadedPlayerData.currentShip.name
+        
+        const shipID = playerCurrent.loadedPlayerData.currentShip.id
+        switch (shipID) {
+            case 0:
+                this.shipType = shipTypes.SLOOP
+                break
+            case 1:
+                this.shipType = shipTypes.SCHOONER
+                break
+            case 2:
+                this.shipType = shipTypes.BRIG
+                break
+            default: 
+                this.shipType = shipTypes.NONE
+        }
+
+
         this.shipDefaultSpeed = playerCurrent.loadedPlayerData.currentShip.speed
         this.shipSpeed = this.shipDefaultSpeed
         this.shipMaxDurability = playerCurrent.loadedPlayerData.currentShip.durability
@@ -229,9 +254,6 @@ const voyage = {
                     }
             }   
         }
-        //================================================================================================
-
-
     },
 
     //=========================================================================================================================
@@ -289,31 +311,20 @@ const voyage = {
                 return weatherUpdate()
         }
     },
-
-
     //============================================================================================================================
-    healCrewMates() {
-        //Heals all crewMates based on supply use state
-        //Though I havent implemented it yet, but this should use items like Food and Water
+    // The following methods in this section of the object are for display purposes. 
+    //============================================================================================================================  
+    displaySupplyUse() {
         switch (this.supplyUse) {
-            case supplyUseStates.BARELY: {
-                Object.values(this.crewMates).forEach(crew => {
-                crew.health = Math.min(100, crew.health + 2);
-                });
-            }
-            case supplyUseStates.MEAGER: {
-                Object.values(this.crewMates).forEach(crew => {
-                crew.health = Math.min(100, crew.health + 4);
-                });
-            }
-            case supplyUseStates.FILLING: {
-                Object.values(this.crewMates).forEach(crew => {
-                crew.health = Math.min(100, crew.health + 6);
-                });
-            }
+            case supplyUseStates.BARELY:
+                return "Barely"
+            case supplyUseStates.MEAGER:
+                return "Meager"
+            case supplyUseStates.FILLING:
+                return "Filling!"
         }
-    }, 
-    //============================================================================================================================
+    },
+
     displayWeather() {
         switch (this.currentWeather) {
             case weatherStates.FAIR_WINDS:
@@ -332,37 +343,6 @@ const voyage = {
                 return "TEMPEST!"
         }
     },
-    //============================================================================================================================
-    openSupplyList() {
-        const masterTable = supplyShop.readMasterTable()
-        this.invDisplayList = Object.entries(this.inventory).map(([id, quantity]) => {
-            const found = Object.values(masterTable).find(entry => entry.id === parseInt(id))
-            if (found) {
-                return {
-                    name: found.name,
-                    description: found.description,
-                    quantity: quantity
-                }
-            }
-            return { name: "Unknown", description: "No description.", quantity: quantity }
-        })
-
-        this.invDisplayNames = this.invDisplayList.map(item => item.name)
-        this.invDisplayQtys = this.invDisplayList.map(item => String(item.quantity))
-    },
-    //============================================================================================================================
-        //The following methods in this section of the object are for display purposes. 
-    //============================================================================================================================  
-    displaySupplyUse() {
-        switch (this.supplyUse) {
-            case supplyUseStates.BARELY:
-                return "Barely"
-            case supplyUseStates.MEAGER:
-                return "Meager"
-            case supplyUseStates.FILLING:
-                return "Filling!"
-        }
-    },
 
     getMeanHealth() {
         //Gets the average crew health
@@ -378,6 +358,7 @@ const voyage = {
         const sicknessRatio = 1 - (meanHealth / 100)
         return Math.pow(sicknessRatio, 2)
     },  
+
     //============================================================================================================================
     // Utility methods dedicated only to the voyage gameplay
     //============================================================================================================================
@@ -398,7 +379,69 @@ const voyage = {
 
         return crewMate.health
     },
+
+    healCrewMates() {
+    //Heals all crewMates based on supply use state
+        switch (this.supplyUse) {
+            case supplyUseStates.BARELY: {
+                Object.values(this.crewMates).forEach(crew => {
+                crew.health = Math.min(100, crew.health + 1);
+                });
+            }
+            case supplyUseStates.MEAGER: {
+                Object.values(this.crewMates).forEach(crew => {
+                crew.health = Math.min(100, crew.health + 2);
+                });
+            }
+            case supplyUseStates.FILLING: {
+                Object.values(this.crewMates).forEach(crew => {
+                crew.health = Math.min(100, crew.health + 3);
+                });
+            }
+        }
+    }, 
+
+    openSupplyList() {
+        const masterTable = supplyShop.readMasterTable()
+        this.invDisplayList = Object.entries(this.inventory).map(([id, quantity]) => {
+            const found = Object.values(masterTable).find(entry => entry.id === parseInt(id))
+            if (found) {
+                return {
+                    name: found.name,
+                    description: found.description,
+                    quantity: quantity
+                }
+            }
+            return { name: "Unknown", description: "No description.", quantity: quantity }
+        })
+
+        this.invDisplayNames = this.invDisplayList.map(item => item.name)
+        this.invDisplayQtys = this.invDisplayList.map(item => String(item.quantity))
+    },
+
+    repairShip() {
+        const durability = getPercentage(this.shipDurability, this.shipMaxDurability)
+        const shipType = this.shipType 
+        
+        if (shipType === shipTypes.SLOOP) {
+            //Define materials needed for repair
+            
+        }
+        if (shipType === shipTypes.SCHOONER) {  
+
+        }
+
+        if (shipType === shipTypes.BRIG) {
+
+        }
+
+
+    },
+    
+
+
     //============================================================================================================================
+    // Clear Voyage State Method
     clearVoyageStates() {
         // Commission fields
         this.commissionTitle = ""
@@ -444,10 +487,11 @@ const voyage = {
         this.invDisplayQtys = []
     },
 }
+//#endregion
 
 //Event logic goes here!! ==============================================================
-    //This section holds all the event logic, 
-
+//This section holds all the event logic
+//#region EVENT LOGIC
 
 function pirateUpdate() {
     if (voyage.currentState === voyageStates.PIRATE_RAID) {

@@ -49,7 +49,7 @@
   },
   "item6": {
     "id": 6,
-    "name": "Black Powder",
+    "name": "Gunpowder",
     "unit": "kg",
     "cost": 12,
     "description": "Black powder, kept bone dry. Expensive to stock, but your cannons are expensive ornaments without it.",
@@ -97,7 +97,7 @@
   },
   "item12": {
     "id": 12,
-    "name": "Spanish Doubloons",
+    "name": "Doubloons",
     "unit": "pouch",
     "cost": 120,
     "description": "Heavy, minted gold coins. Smells like blood and stolen empire. Merchants will look the other way for these.",
@@ -105,7 +105,7 @@
   },
   "item13": {
     "id": 13,
-    "name": "Silver Candlesticks",
+    "name": "Silverware",
     "unit": "piece",
     "cost": 35,
     "description": "Fine, tarnished silverware looted from a captain's cabin or a wealthy estate. Purely decorative but fetches a decent price.",
@@ -113,7 +113,7 @@
   },
   "item14": {
     "id": 14,
-    "name": "Silk Bolts",
+    "name": "Silk",
     "unit": "roll",
     "cost": 75,
     "description": "Exotic Eastern silk salvaged from a merchant galleon. Easily ruined by seawater, so sell it fast before it rots.",
@@ -121,7 +121,7 @@
   },
   "item15": {
     "id": 15,
-    "name": "Scrap Brass & Iron",
+    "name": "Scrap Metal",
     "unit": "kg",
     "cost": 4,
     "description": "Torn hinges, broken spikes, and shattered fittings. Heavy junk salvaged from shipwrecks. Worth a tiny bit to local blacksmiths.",
@@ -129,7 +129,7 @@
   },
   "item16": {
     "id": 16,
-    "name": "Golden Idol",
+    "name": "Gold Idol",
     "unit": "piece",
     "cost": 350,
     "description": "A heavy, solid gold relic looted from uncharted island ruins. Local fences will pay a small fortune to take this cursed-looking thing off your hands.",
@@ -142,5 +142,93 @@
     "cost": 90,
     "description": "An engraved silver pocket watch. Likely belonged to a wealthy naval officer who didn't survive the boarding action.",
     "shopItem": false
+  },
+  "item18": {
+    "id": 18,
+    "name": "Pitch",
+    "unit": "barrel",
+    "cost": 2,
+    "description": "Traditional waterproofing material. Required to repair certain ship types.",
+    "shopItem": true
+  },
+  "item19": {
+    "id": 19,
+    "name": "Tallow",
+    "unit": "jar",
+    "cost": 2,
+    "description": "Rendered animal fat. Used to grease rigging blocks, waterproof leather, and coat the hull below the waterline to keep barnacles off.",
+    "shopItem": true
+  },
+  "item20": {
+    "id": 20,
+    "name": "Iron Nails",
+    "unit": "keg",
+    "cost": 5,
+    "description": "Heavy forged fasteners. Wood and oakum are useless for hull repairs if you have nothing to nail the planks down with.",
+    "shopItem": true
+  },
+  "item21": {
+    "id": 21,
+    "name": "Grapeshot",
+    "unit": "bag",
+    "cost": 10,
+    "description": "Canvas bags packed with small iron balls. Turns a cannon into a giant shotgun to clear enemy decks before boarding.",
+    "shopItem": true
+  },
+  "item22": {
+    "id": 22,
+    "name": "Chain Shot",
+    "unit": "piece",
+    "cost": 11,
+    "description": "Two half-balls linked by heavy chain. Spins wildly through the air to shred sails, rigging, and masts.",
+    "shopItem": true
+  },
+  "item23": {
+    "id": 23,
+    "name": "Armaments",
+    "unit": "crate",
+    "cost": 22,
+    "description": "Rusted steel blades and flintlock pistols. Essential gear for boarding parties and keeping order on deck.",
+    "shopItem": true
+  },
+  "item24": {
+    "id": 24,
+    "name": "Candles",
+    "unit": "box",
+    "cost": 4,
+    "description": "Tallow and beeswax candles for lanterns below deck. Keep them inside horn lanterns unless you want to burn your ship to the waterline.",
+    "shopItem": true
+  },
+  "item25": {
+    "id": 25,
+    "name": "Sugar",
+    "unit": "barrel",
+    "cost": 14,
+    "description": "Raw plantation sugar. Sticky, heavy, and sought after by rum distillers and merchants across every port.",
+    "shopItem": true
+  },
+  "item26": {
+    "id": 26,
+    "name": "Porcelain",
+    "unit": "crate",
+    "cost": 65,
+    "description": "Delicate blue-and-white plates packed in straw. Survives poorly in rough seas, so handle with care until you reach port.",
+    "shopItem": false
+  },
+  "item27": {
+    "id": 27,
+    "name": "Marque",
+    "unit": "document",
+    "cost": 150,
+    "description": "Forged or stolen royal commissions granting legal license to raid enemy shipping. Worth a fortune to the right captain.",
+    "shopItem": false
+  },
+  "item28": {
+    "id": 28,
+    "name": "Spyglass",
+    "unit": "piece",
+    "cost": 28,
+    "description": "A collapsible brass-and-leather telescope. Spots sails on the horizon long before they spot you.",
+    "shopItem": true
   }
 }

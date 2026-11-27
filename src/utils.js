@@ -19,6 +19,13 @@ function calculateMean(array) {
   return sum / array.length;
 }
 
+function getPercentage(current, max) {
+    if (total === 0) {
+        return 0
+    }
+    return Math.round(current / max) * 100
+}
+
 //List Generator
 function generateList(amount, buildItem) {
     const list = []
@@ -29,4 +36,4 @@ function generateList(amount, buildItem) {
 }
 //============================================================================================
 
-export { randomIntwithRange, randomNumwithRange, generateList, calculateMean}
+export { randomIntwithRange, randomNumwithRange, generateList, calculateMean, getPercentage}

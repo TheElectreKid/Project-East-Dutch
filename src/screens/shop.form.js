@@ -62,7 +62,7 @@ if (shopMode === "BUY_MODE" || shopMode === "BUY_PROMPT" || shopMode === "POST_B
 
     r.DrawTextEx(font, "Cost:", {x:260, y:100}, 14, 2, r.RAYWHITE)
 
-    guiComponents.drawDynamicList(shopNameList, shopListIndex, 60, 120, 280, 320, font, {
+    guiComponents.drawDynamicList(shopNameList, shopListIndex, 60, 120, 280, 260, font, {
             lineHeight: 20,
             fontSize: 14,
             selectedColor: r.YELLOW,
@@ -71,7 +71,7 @@ if (shopMode === "BUY_MODE" || shopMode === "BUY_PROMPT" || shopMode === "POST_B
         }
     )
 
-    guiComponents.drawDynamicList(shopPriceList, shopListIndex, 280, 120, 65, 320, font, {
+    guiComponents.drawDynamicList(shopPriceList, shopListIndex, 280, 120, 65, 260, font, {
             lineHeight: 20,
             fontSize: 14,
             selectedColor: r.YELLOW,

@@ -100,8 +100,9 @@ if (gameState.loadingScreen) {
                 }
         }
         //=========================================================================
+        // SUPPLY MENU LOGIC
+        //=========================================================================
         if (currentMenu === menuStates.SUPPLY) {
-            //=========================================================================
             if (SUPPLY_MENU_STATE === SUPPLY_STATES.SELECT) {
                 if (inputHandler.isBack()) {
                     audioManager.playCancelSound()
@@ -150,7 +151,6 @@ if (gameState.loadingScreen) {
                     }
                 }
             }
-            //=========================================================================
             if (SUPPLY_MENU_STATE === SUPPLY_STATES.SUPPLY_LIST) {
                 ITEM_SEL = voyage.invDisplayList[SUPPLY_LIST_INDEX]
                 ITEM_DESC = ITEM_SEL.description
@@ -170,6 +170,13 @@ if (gameState.loadingScreen) {
                 }
             }
         }
+        //=========================================================================
+        // REPAIR MENU LOGIC  
+        //=========================================================================
+        if (currentMenu === menuStates.REPAIR) {
+
+        }
+        //=========================================================================
     }
 
 
