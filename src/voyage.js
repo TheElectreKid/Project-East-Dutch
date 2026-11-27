@@ -84,7 +84,7 @@ const voyage = {
     currPassengers: 0,
 
     //Voyage State fields
-    currentState: voyageStates.DOCK,
+    currentState: voyageStates.TRAVELING,
     currentWeather: weatherStates.FAIR_WINDS, 
     supplyUse: supplyUseStates.FILLING,
     gameSecs: 0,
@@ -189,8 +189,12 @@ const voyage = {
         }
 
 
-        //Event Triggers ==========================================================
-        //Needs more work since it does only the pirate event immediatly lmao
+        //Event Triggers ===============================================================================
+            //Event triggers are simple flags the picks between the four random possible events
+            //these triggers don't gurantee that these events actually happen. This set of instructions
+            //are simply for event picking as only one can event can only happen at a given moment.
+            //The actual event roll happens at the method in the next few lines of code.
+        //==============================================================================================
         if (this.eventTrigger) {
             //Events Picker
             //Picks what event "could" happen
@@ -225,10 +229,12 @@ const voyage = {
                     }
             }   
         }
+        //================================================================================================
 
 
     },
 
+    //=========================================================================================================================
     log(text) {
         console.log(text)
         voyage.messageLog = text
@@ -238,7 +244,12 @@ const voyage = {
         // or we could just do a chat thing and render the console.log itself so that every change during gameplay is immediate, making 
         // voyage.log obsolete
     },
-    
+    //==========================================================================================================================
+
+    //Event Roll ===============================================================================================================
+        //The event roll method is the final method before running the event itself. It calculates various factors
+        //based on the selected random event that can happen.
+    //==========================================================================================================================
     eventRoll(eventID) {
         //Map the event ID cleanly using an object lookup
         const eventFactors = {
@@ -259,6 +270,11 @@ const voyage = {
         }
     },
 
+    //==========================================================================================================================
+    //updateEvent() is a helper method that picks which update method should run, since each event is unique in its functionality
+    //they are written as functions outside the voyage object-literal. It scales better rather than bloat an entire method dedicated
+    //to differing blocks of code.
+    //==========================================================================================================================
     updateEvent(eventID) {
         //rest of the logic... tied to updateEvent only
         switch (eventID) {
@@ -274,6 +290,8 @@ const voyage = {
         }
     },
 
+
+    //============================================================================================================================
     healCrewMates() {
         //Heals all crewMates based on supply use state
         //Though I havent implemented it yet, but this should use items like Food and Water
@@ -294,8 +312,8 @@ const voyage = {
                 });
             }
         }
-    },
-
+    }, 
+    //============================================================================================================================
     displayWeather() {
         switch (this.currentWeather) {
             case weatherStates.FAIR_WINDS:
@@ -314,7 +332,7 @@ const voyage = {
                 return "TEMPEST!"
         }
     },
-
+    //============================================================================================================================
     openSupplyList() {
         const masterTable = supplyShop.readMasterTable()
         this.invDisplayList = Object.entries(this.inventory).map(([id, quantity]) => {
@@ -332,8 +350,9 @@ const voyage = {
         this.invDisplayNames = this.invDisplayList.map(item => item.name)
         this.invDisplayQtys = this.invDisplayList.map(item => String(item.quantity))
     },
-
-
+    //============================================================================================================================
+        //The following methods in this section of the object are for display purposes. 
+    //============================================================================================================================  
     displaySupplyUse() {
         switch (this.supplyUse) {
             case supplyUseStates.BARELY:
@@ -359,7 +378,9 @@ const voyage = {
         const sicknessRatio = 1 - (meanHealth / 100)
         return Math.pow(sicknessRatio, 2)
     },  
-
+    //============================================================================================================================
+    // Utility methods dedicated only to the voyage gameplay
+    //============================================================================================================================
     dmgCrewMate(crewId, amount) {
         const crewMate = this.crewMates[crewId]
         if (!crewMate) {
@@ -377,6 +398,7 @@ const voyage = {
 
         return crewMate.health
     },
+    //============================================================================================================================
     clearVoyageStates() {
         // Commission fields
         this.commissionTitle = ""
@@ -423,12 +445,14 @@ const voyage = {
     },
 }
 
-//<Event logic goes here!!>==============================================================
+//Event logic goes here!! ==============================================================
+    //This section holds all the event logic, 
+
 
 function pirateUpdate() {
     if (voyage.currentState === voyageStates.PIRATE_RAID) {
         //Run the event and loop it
-        console.log("Pirate Event is running!")
+        console.log("A Jolly Roger is upon us!")
     }
 }
 

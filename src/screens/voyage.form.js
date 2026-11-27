@@ -37,7 +37,7 @@ else if (!gameState.loadingScreen) {
     r.ClearBackground(r.BLACK)
     mainFormRender(font)
 }
-
+//=================================================================================
 function mainFormRender(font) {
 switch (voyage.currentWeather) {
     case weatherStates.FAIR_WINDS:
@@ -62,21 +62,20 @@ switch (voyage.currentWeather) {
         textureLoader.drawVoyageBG('sky3')
         break
 }
+//===========================================================================================================================
     textureLoader.drawShip(voyage.shipName, 180, 0, 1.2, undefined, true)
     textureLoader.drawWater()
+//===========================================================================================================================
 
-if (voyage.currentState === voyageStates.DOCK) {
-    textureLoader.bgScrollSpeed(0.05)
+//===========================================================================================================================
+if (voyage.currentState === voyageStates.TRAVELING || voyage.currentState === voyageStates.DOCK) {
+    //Change scroll speed based on current state
+    if (voyage.currentState === voyageStates.DOCK) {
+        textureLoader.bgScrollSpeed(0.05)
+    } else if (voyage.currentState === voyageStates.TRAVELING) {
+        textureLoader.bgScrollSpeed(voyage.shipSpeed)
+    }
 
-    
-}
-
-if (voyage.currentState === voyageStates.TRAVELING) {
-    textureLoader.bgScrollSpeed(voyage.shipSpeed)
-}
-
-//=================================================================================
-//Menu rendered regardless of voyage state
     guiComponents.drawPanel(16, 320, 240, 140)
     guiComponents.drawMenuList(ACTION_MENU, ACTION_MENU_INDEX, 26, 340, 24, font, {
                 fontSize: 14,
@@ -84,7 +83,9 @@ if (voyage.currentState === voyageStates.TRAVELING) {
                 selector: ">"
     })
 
-    //Status Display
+    //=================================================================================
+    //Small Status Display
+    //=================================================================================
     guiComponents.drawPanel(260, 320, 360, 140)
     
     //Ship Durability & Speed (Two-column split)
@@ -107,69 +108,90 @@ if (voyage.currentState === voyageStates.TRAVELING) {
     
     r.DrawTextEx(font, `Next Supply: Placeholder`, {x: 280, y: 426}, 10, 2, r.WHITE)
     
+    //=================================================================================
+    // Supply Menu display
+    //=================================================================================
+    if (currentMenu === menuStates.SUPPLY) {
+        if (SUPPLY_MENU_STATE === SUPPLY_STATES.SELECT) {
+            guiComponents.drawPanel(30, 34, 580, 60)
+            guiComponents.drawMenuListRow(SUPPLY_MENU_A, SUPPLY_MENU_A_INDEX, 
+                    280, 50, 50, 20, 60, font, {
+                    fontSize: 14,
+                    selectedColor: r.YELLOW,
+                    selector: ">"
+            })
+        }
 
-//=================================================================================
-
-//Render other menus on top of the main action menu
-if (currentMenu === menuStates.SUPPLY) {
-    if (SUPPLY_MENU_STATE === SUPPLY_STATES.SELECT) {
-        guiComponents.drawPanel(30, 34, 580, 60)
-        guiComponents.drawMenuListRow(SUPPLY_MENU_A, SUPPLY_MENU_A_INDEX, 
-                280, 50, 50, 20, 60, font, {
-                fontSize: 14,
+        if (SUPPLY_MENU_STATE === SUPPLY_STATES.SUPPLY_LIST) {
+            //Background Color
+            guiComponents.drawPanel(0, 0, guiComponents.screenWidth, guiComponents.screenHeight, 
+                {fillColor: r.BLACK, opacity: 0.3, borderEnabled: false, gradient: false}
+            )
+            
+            guiComponents.drawPanel(50, 40, 540, 220) //Supply List Panel
+            
+            guiComponents.drawPanel(16, 320, 610, 140) //Description List Panel
+            
+            r.DrawTextEx(font, "Item:", {x: 80, y: 50}, 12, 2, r.RAYWHITE)
+            r.DrawTextEx(font, "Qty:", {x: 270, y: 50}, 12, 2, r.RAYWHITE)
+            
+            //Supply List Text
+            guiComponents.drawDynamicList(SUPPLY_LIST, SUPPLY_LIST_INDEX, 60, 70, 190, 220, font, { 
+                lineHeight: 20,
+                fontSize: 12,
                 selectedColor: r.YELLOW,
                 selector: ">"
-        })
+            })
+            //Qty List Text
+            guiComponents.drawDynamicList(SUPPLY_QTY_LIST, SUPPLY_LIST_INDEX, 270, 70, 65, 220, font, { 
+                lineHeight: 20,
+                fontSize: 12,
+                selectedColor: r.YELLOW,
+                selector: ""
+            })
+            
+            guiComponents.drawParagraphBox(ITEM_DESC, 36, 340, 200, font)
+        }
     }
-
-    if (SUPPLY_MENU_STATE === SUPPLY_STATES.SUPPLY_LIST) {
-        //Background Color
-        guiComponents.drawPanel(0, 0, guiComponents.screenWidth, guiComponents.screenHeight, 
-            {fillColor: r.BLACK, opacity: 0.3, borderEnabled: false, gradient: false}
-        )
-        
-        guiComponents.drawPanel(50, 80, 540, 220) //Supply List Panel
-        
-        guiComponents.drawPanel(16, 320, 610, 140) //Description List Panel
-        
-        r.DrawTextEx(font, "Item:", {x: 80, y: 90}, 12, 2, r.RAYWHITE)
-        r.DrawTextEx(font, "Qty:", {x: 270, y: 90}, 12, 2, r.RAYWHITE)
-        
-        //Supply List Text
-        guiComponents.drawDynamicList(SUPPLY_LIST, SUPPLY_LIST_INDEX, 60, 110, 190, 220, font, { 
-            lineHeight: 20,
-            fontSize: 12,
-            selectedColor: r.YELLOW,
-            selector: ">"
-        })
-        //Qty List Text
-        guiComponents.drawDynamicList(SUPPLY_QTY_LIST, SUPPLY_LIST_INDEX, 270, 110, 65, 220, font, { 
-            lineHeight: 20,
-            fontSize: 12,
-            selectedColor: r.YELLOW,
-            selector: ""
-        })
-        
-        guiComponents.drawParagraphBox(ITEM_DESC, 36, 340, 200, font)
+    //=================================================================================
+    // Repair Menu Display
+    //=================================================================================
+    if (currentMenu === menuStates.REPAIR) {
+        //Though not really yet implemented, the items required and how much is based on ship type and durability level
+        //Ex: Schooner at 50% Durability only needs wood and sail cloth, but a brig needs wood, sail cloth and other items
     }
-    
+    //=================================================================================
+    // Full Status Menu Display
+    //=================================================================================
+    if (currentMenu === menuStates.STATUS) {
+        //Opens the status screen that displays the status of the crew with more detail
+        //Medicine can be used here to cure illnesses, but does not heal crew entirely
+
+    }
 }
 
-//=================================================================================
-if (currentMenu === menuStates.REPAIR) {
-    //Though not really yet implemented, the items required and how much is based on ship type and durability level
-    //Ex: Schooner at 50% Durability only needs wood and sail cloth, but a brig needs wood, sail cloth and other items
-}
-//=================================================================================
-if (currentMenu === menuStates.STATUS) {
-    //Opens the status screen that displays the status of the crew with more detail
-    //Medicine can be used here to cure illnesses, but does not heal crew entirely
 
-}
-//=================================================================================
+//===========================================================================================================================
 //Event Screens
 //Displays on top of all other menus and backgrounds
+//===========================================================================================================================
 
+//===========================================================================================================================
+//  Menu Display for currentState at PIRATE_RAID
+if (voyage.currentState === voyageStates.PIRATE_RAID) {
+
+}
+//===========================================================================================================================
+//  Menu Display for currentState at DISEASE_EVENT
+if (voyage.currentState === voyageStates.DISEASE_EVENT) {
+
+}
+//===========================================================================================================================
+//  Menu Display for currentState at WEATHER_EVENT
+if (voyage.currentState === voyageStates.WEATHER_EVENT) {
+
+}
+//===========================================================================================================================
 
 
 
