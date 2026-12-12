@@ -35,7 +35,7 @@ export function devJumpToVoyage() {
         playerCurrent.loadedPlayerData = {
             name: "DevTester",
             money: 10000,
-            inventory: { "0": 50, "1": 100 }, // Food and Water IDs
+            inventory: { "0": 50, "1": 100, "3": 30}, // Food and Water IDs
             currentShip: {
                 id: 0,
                 name: "Sloop",
@@ -47,13 +47,16 @@ export function devJumpToVoyage() {
                 cost: 5000
             },
             crewMates: {
-                "1": { id: 1, name: "TestMate", wage: 5, health: 100, morale: 100 }
+                "1": { id: 1, name: "Testmate", wage: 5, health: 100, morale: 100 }
             }
         }
     }
 
     // 3. Initialize the voyage mechanics
     voyage.initVoyage()
+
+    // 3.2 Modifiers
+    voyage.shipDurability = 90
 
     // 4. Clear loading screen and jump straight to the voyage state/screen
     gameState.loadingScreen = false

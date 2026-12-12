@@ -1,6 +1,4 @@
 Implementation To-Do-List:
-
-
     IMPORTANT: Commission list json data struture changes:
         - consider adding a quick-save functionality??
         - write separate logic for the resupply shop??

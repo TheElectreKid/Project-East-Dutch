@@ -17,9 +17,11 @@ export const menuStates = Object.freeze({
 
 export let currentMenu = menuStates.ACTION
 
+//ACTION MENU fields
 export const ACTION_MENU = ['Hoist Sails', 'Supplies', 'Repair Ship', 'Status']
 export let ACTION_MENU_INDEX = 0
 
+//ACTION MENU = SUPPLIES fields
 export const SUPPLY_MENU_A = ['Supply List', 'Change Rations']
 export let SUPPLY_MENU_STATE = 0
 export const SUPPLY_STATES = Object.freeze({SELECT: 1, SUPPLY_LIST: 2, MODE: 3})
@@ -29,9 +31,26 @@ export let SUPPLY_LIST = voyage.invDisplayNames
 export let SUPPLY_QTY_LIST = voyage.invDisplayQtys
 export let SUPPLY_LIST_INDEX = 0
 
+//ACTION MENU = REPAIR fields
+export const REPAIR_STATES = Object.freeze({
+    SELECT: 0,
+    CONFIRM: 1,
+})
+
+export const REPAIR_MENU = ["Repair Hull", "Back"]
+export let REPAIR_MENU_STATE = REPAIR_STATES.SELECT
+export let REPAIR_MENU_INDEX = 0
+export let REPAIR_STATUS_MSG = ""
+
+//ACTION MENU = STATUS fields
+export let STATUS_CREW_INDEX = 0
 
 export let ITEM_SEL = null
 export let ITEM_DESC = " "
+
+export let STATUS_FEEDBACK = ""
+
+
 
 //=================================================================================
 //=================================================================================
@@ -82,17 +101,20 @@ if (gameState.loadingScreen) {
                         }
                         break
                     }
-
                     case 2: {
                         if (inputHandler.isConfirm()) {
                             audioManager.playSelectSound()
                             currentMenu = menuStates.REPAIR
+                            REPAIR_MENU_STATE = REPAIR_STATES.SELECT
+                            REPAIR_MENU_INDEX = 0
+                            REPAIR_STATUS_MSG = ""
                         }
                         break
                     }
                     case 3: {
                         if (inputHandler.isConfirm()) {
                             audioManager.playSelectSound()
+                            STATUS_CREW_INDEX = 0
                             currentMenu = menuStates.STATUS
                         }
                         break
@@ -170,13 +192,116 @@ if (gameState.loadingScreen) {
                 }
             }
         }
-        //=========================================================================
-        // REPAIR MENU LOGIC  
-        //=========================================================================
+        // =========================================================================
+        // REPAIR MENU LOGIC
+        // =========================================================================
         if (currentMenu === menuStates.REPAIR) {
+            if (REPAIR_MENU_STATE === REPAIR_STATES.SELECT) {
+                if (inputHandler.isBack()) {
+                    audioManager.playCancelSound()
+                    REPAIR_STATUS_MSG = ""
+                    currentMenu = menuStates.ACTION
+                    return
+                }
 
+                if (inputHandler.isLeft() || inputHandler.isUp()) {
+                    audioManager.playSelectSound()
+                    REPAIR_MENU_INDEX = Math.max(0, REPAIR_MENU_INDEX - 1)
+                }
+
+                if (inputHandler.isRight() || inputHandler.isDown()) {
+                    audioManager.playSelectSound()
+                    REPAIR_MENU_INDEX = Math.min(REPAIR_MENU.length - 1, REPAIR_MENU_INDEX + 1)
+                }
+
+                if (inputHandler.isConfirm()) {
+                    if (REPAIR_MENU_INDEX === 1) {
+                        audioManager.playCancelSound()
+                        REPAIR_STATUS_MSG = ""
+                        currentMenu = menuStates.ACTION
+                        return
+                    }
+
+                    if (REPAIR_MENU_INDEX === 0) {
+                        if (voyage.shipDurability >= voyage.shipMaxDurability) {
+                            audioManager.playCancelSound()
+                            REPAIR_STATUS_MSG = "Hull is already at 100% durability."
+                            return
+                        }
+
+                        if (!voyage.canRepairShip()) {
+                            audioManager.playCancelSound()
+                            REPAIR_STATUS_MSG = "Insufficient materials to repair hull."
+                            return
+                        }
+
+                        audioManager.playConfirmSound()
+                        REPAIR_STATUS_MSG = ""
+                        REPAIR_MENU_STATE = REPAIR_STATES.CONFIRM
+                    }
+                }
+                return
+            }
+
+            if (REPAIR_MENU_STATE === REPAIR_STATES.CONFIRM) {
+                if (inputHandler.isBack()) {
+                    audioManager.playCancelSound()
+                    REPAIR_MENU_STATE = REPAIR_STATES.SELECT
+                    return
+                }
+
+                if (inputHandler.isConfirm()) {
+                    const result = voyage.repairShip()
+                    if (result.ok) {
+                        audioManager.playConfirmSound()
+                        REPAIR_STATUS_MSG = `Hull repaired (${voyage.shipDurability}/${voyage.shipMaxDurability}).`
+                    } else {
+                        audioManager.playCancelSound()
+                        REPAIR_STATUS_MSG = "Could not complete repair."
+                    }
+                    REPAIR_MENU_STATE = REPAIR_STATES.SELECT
+                }
+            }
         }
-        //=========================================================================
+        // =========================================================================
+        // STATUS MENU LOGIC
+        // =========================================================================
+        if (currentMenu === menuStates.STATUS) {
+            const crewEntries = Object.entries(voyage.crewMates ?? {})
+
+            if (inputHandler.isBack()) {
+                audioManager.playCancelSound()
+                STATUS_FEEDBACK = ""
+                currentMenu = menuStates.ACTION
+                return
+            }
+
+            if (crewEntries.length > 0) {
+                if (inputHandler.isUp()) {
+                    audioManager.playSelectSound()
+                    STATUS_CREW_INDEX = Math.max(0, STATUS_CREW_INDEX - 1)
+                    STATUS_FEEDBACK = ""
+                }
+                if (inputHandler.isDown()) {
+                    audioManager.playSelectSound()
+                    STATUS_CREW_INDEX = Math.min(crewEntries.length - 1, STATUS_CREW_INDEX + 1)
+                    STATUS_FEEDBACK = ""
+                }
+                if (inputHandler.isConfirm()) {
+                    const safeIdx = Math.max(0, Math.min(STATUS_CREW_INDEX, crewEntries.length - 1))
+                    const [crewId] = crewEntries[safeIdx]
+                    const result = voyage.treatCrewMate(crewId)
+                    if (result.ok) {
+                        audioManager.playConfirmSound()
+                    } else {
+                        audioManager.playCancelSound()
+                    }
+                    STATUS_FEEDBACK = result.message
+                }
+            } else {
+                STATUS_CREW_INDEX = 0
+            }
+        }
     }
 
 

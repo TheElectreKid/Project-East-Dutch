@@ -3,6 +3,8 @@ import { playerCurrent } from "./player.js"
 import { randomIntwithRange, randomNumwithRange, calculateMean, getPercentage} from "./utils.js"
 import { supplyShop, supplyItemData} from "./supply.js"
 import r from 'raylib'
+import { GAME_DATA } from "./paths.js"
+import fs from 'fs'
 
 const voyageStates = Object.freeze({
     DOCK: 0,
@@ -61,6 +63,14 @@ const shipTypes = Object.freeze({
     SLOOP: 0,
     SCHOONER: 1,
     BRIG: 2
+})
+
+const diseaseTypes = Object.freeze({
+    SCURVY: "Scurvy",
+    TYPHUS: "Typhus",
+    YELLOW_FEVER: "Yellow Fever",
+    DYSENTERY: "Dysentery",
+    SMALLPOX: "Smallpox",
 })
 
 //#region Voyage Object
@@ -419,26 +429,248 @@ const voyage = {
         this.invDisplayQtys = this.invDisplayList.map(item => String(item.quantity))
     },
 
-    repairShip() {
-        const durability = getPercentage(this.shipDurability, this.shipMaxDurability)
-        const shipType = this.shipType 
-        
-        if (shipType === shipTypes.SLOOP) {
-            //Define materials needed for repair
-            
+    // Add inside `voyage` object in voyage.js
+    getRepairCost() {
+        const missingDurability = Math.max(0, this.shipMaxDurability - this.shipDurability)
+        if (missingDurability === 0) return []
+
+        // Scale material requirements by shipType and missing durability
+        const multiplier =
+            this.shipType === shipTypes.BRIG ? 2 :
+            this.shipType === shipTypes.SCHOONER ? 1.5 : 1
+
+        const woodNeeded = Math.max(1, Math.ceil((missingDurability / 10) * multiplier))
+        const nailsNeeded = Math.max(1, Math.ceil((missingDurability / 15) * multiplier))
+
+        // Lookup IDs dynamically when available, with fallback IDs
+        const masterTable = supplyShop.readMasterTable?.() ?? {}
+        const findIdByName = (targetName, fallbackId) => {
+            const match = Object.values(masterTable).find(
+                item => item?.name?.toLowerCase() === targetName.toLowerCase()
+            )
+            return match ? Number(match.id) : fallbackId
         }
-        if (shipType === shipTypes.SCHOONER) {  
 
+        const requirements = [
+            {
+                id: findIdByName("Wood", 1),
+                name: "Wood",
+                required: woodNeeded,
+                owned: Number(this.inventory[findIdByName("Wood", 1)] ?? 0),
+            },
+            {
+                id: findIdByName("Iron Nails", 20),
+                name: "Iron Nails",
+                required: nailsNeeded,
+                owned: Number(this.inventory[findIdByName("Iron Nails", 20)] ?? 0),
+            },
+        ]
+
+        if (this.shipType === shipTypes.BRIG) {
+            const clothId = findIdByName("Sail Cloth", 2)
+            const clothNeeded = Math.max(1, Math.ceil(missingDurability / 20))
+            requirements.push({
+                id: clothId,
+                name: "Sail Cloth",
+                required: clothNeeded,
+                owned: Number(this.inventory[clothId] ?? 0),
+            })
         }
 
-        if (shipType === shipTypes.BRIG) {
+        return requirements
+    },
 
+    canRepairShip() {
+        if (this.shipDurability >= this.shipMaxDurability) return false
+        const costs = this.getRepairCost()
+        return costs.length > 0 && costs.every(item => item.owned >= item.required)
+    },
+
+    repairShip(restoreAmount = null) {
+        if (this.shipDurability >= this.shipMaxDurability) {
+            this.log("Hull is already at full durability!")
+            return { ok: false, reason: "FULL_DURABILITY" }
         }
 
+        const costs = this.getRepairCost()
+        const missingMaterials = costs.filter(item => item.owned < item.required)
+        if (missingMaterials.length > 0) {
+            this.log("Not enough repair materials!")
+            return { ok: false, reason: "MISSING_MATERIALS", missingMaterials }
+        }
 
+        // Deduct materials from voyage inventory
+        for (const item of costs) {
+            const currentQty = Number(this.inventory[item.id] ?? 0)
+            this.inventory[item.id] = Math.max(0, currentQty - item.required)
+        }
+
+        const amountToRestore = restoreAmount ?? (this.shipMaxDurability - this.shipDurability)
+        this.shipDurability = Math.min(this.shipMaxDurability, this.shipDurability + amountToRestore)
+
+        // Refresh display lists if the player opens Supply List afterward
+        if (typeof this.openSupplyList === "function") {
+            this.openSupplyList()
+        }
+
+        this.log(`Repaired ${this.shipName} to ${this.shipDurability}/${this.shipMaxDurability} durability.`)
+        return { ok: true, durability: this.shipDurability }
     },
     
+    getMedicineItemInfo() {
+        const masterTable = supplyShop.readMasterTable?.() ?? {}
+        const entry = Object.values(masterTable).find(
+            item => typeof item?.name === "string" && item.name.toLowerCase() === "medicine"
+        )
+        const id = entry ? Number(entry.id) : 8
+        const name = entry?.name ?? "Medicine"
+        const unit = entry?.unit ?? "crate"
+        const qty = Number(this.inventory?.[id] ?? this.inventory?.[String(id)] ?? 0)
 
+        return { id, name, unit, qty, hasMedicine: qty > 0 }
+    },
+
+    getCrewDisease(crewMate) {
+        if (!crewMate) return null
+        const raw = crewMate.disease ?? crewMate.illness ?? null
+        if (!raw || typeof raw !== "string") return null
+        const trimmed = raw.trim()
+        return trimmed.length > 0 ? trimmed : null
+    },
+
+    getMedicineEffect(crewMate) {
+        if (!crewMate) {
+            return {
+                canTreat: false,
+                reason: "NO_CREW",
+                disease: null,
+                severity: "NONE",
+                healAmount: 0,
+                cratesNeeded: 0,
+            }
+        }
+
+        const health = Number(crewMate.health ?? 0)
+        const disease = this.getCrewDisease(crewMate)
+
+        if (health <= 0) {
+            return {
+                canTreat: false,
+                reason: "CREW_DEAD",
+                disease,
+                severity: "NONE",
+                healAmount: 0,
+                cratesNeeded: 0,
+            }
+        }
+
+        if (!disease && health >= 100) {
+            return {
+                canTreat: false,
+                reason: "HEALTHY",
+                disease: null,
+                severity: "NONE",
+                healAmount: 0,
+                cratesNeeded: 0,
+            }
+        }
+
+        const d = (disease ?? "").toLowerCase()
+
+        // Base recovery & crate cost per disease / health severity
+        let healAmount = 10
+        let cratesNeeded = 1
+        let severity = "LOW"
+
+        if (d.includes("smallpox")) {
+            severity = "SEVERE"
+            healAmount = health < 30 ? 25 : 18
+            cratesNeeded = health < 25 ? 2 : 1
+        } else if (d.includes("yellow fever")) {
+            severity = "HIGH"
+            healAmount = health < 30 ? 22 : 15
+            cratesNeeded = health < 20 ? 2 : 1
+        } else if (d.includes("dysentery")) {
+            severity = "MODERATE"
+            healAmount = health < 50 ? 16 : 12
+            cratesNeeded = health < 15 ? 2 : 1
+        } else if (d.includes("typhus")) {
+            severity = "MODERATE"
+            healAmount = health < 50 ? 15 : 12
+            cratesNeeded = health < 15 ? 2 : 1
+        } else if (d.includes("scurvy")) {
+            severity = "MILD"
+            healAmount = health < 50 ? 12 : 10
+            cratesNeeded = 1
+        } else {
+            // Fallback if crew has low health without a tagged disease
+            if (health < 25) {
+                severity = "HIGH"
+                healAmount = 20
+            } else if (health < 60) {
+                severity = "MODERATE"
+                healAmount = 14
+            } else {
+                severity = "MILD"
+                healAmount = 10
+            }
+        }
+
+        // Never exceed 100 HP, and keep medicine as treatment rather than full-voyage heal
+        const missingToCap = Math.max(0, 100 - health)
+        healAmount = Math.min(missingToCap, healAmount)
+
+        return {
+            canTreat: true,
+            reason: disease ? "DISEASED" : "LOW_HEALTH",
+            disease: disease ?? (health < 60 ? "Poor Condition" : "Fatigue"),
+            severity,
+            healAmount,
+            cratesNeeded,
+        }
+    },
+
+    treatCrewMate(crewId) {
+        const crewMate = this.crewMates?.[crewId] ?? this.crewMates?.[String(crewId)]
+        if (!crewMate) {
+            return { ok: false, message: "No crewmate found." }
+        }
+
+        const med = this.getMedicineItemInfo()
+        const effect = this.getMedicineEffect(crewMate)
+
+        if (!effect.canTreat) {
+            if (effect.reason === "CREW_DEAD") {
+                return { ok: false, message: `${crewMate.name} has already fallen.` }
+            }
+            return { ok: false, message: `${crewMate.name} is already healthy.` }
+        }
+
+        if (!med.hasMedicine || med.qty < effect.cratesNeeded) {
+            this.log(`Not enough ${med.name} to treat ${crewMate.name}.`)
+            return {
+                ok: false,
+                message: `Need ${effect.cratesNeeded} ${med.unit} of ${med.name} (have ${med.qty}).`,
+            }
+        }
+
+        const invKey = String(med.id) in this.inventory ? String(med.id) : med.id
+        this.inventory[invKey] = Math.max(0, Number(this.inventory[invKey] ?? 0) - effect.cratesNeeded)
+
+        if ("disease" in crewMate) crewMate.disease = null
+        if ("illness" in crewMate) crewMate.illness = null
+
+        const prevHealth = Number(crewMate.health ?? 0)
+        crewMate.health = Math.min(100, prevHealth + effect.healAmount)
+
+        if (typeof this.openSupplyList === "function") {
+            this.openSupplyList()
+        }
+
+        const msg = `Cured ${effect.disease} on ${crewMate.name} (+${crewMate.health - prevHealth} HP, used ${effect.cratesNeeded} ${med.unit}).`
+        this.log(msg)
+        return { ok: true, message: msg }
+    },
 
     //============================================================================================================================
     // Clear Voyage State Method

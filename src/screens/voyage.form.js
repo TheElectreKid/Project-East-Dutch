@@ -18,7 +18,14 @@ import {
     SUPPLY_LIST,
     SUPPLY_QTY_LIST,
     SUPPLY_LIST_INDEX,
-    ITEM_DESC
+    ITEM_DESC,
+    REPAIR_STATES,
+    REPAIR_MENU,
+    REPAIR_MENU_STATE,
+    REPAIR_MENU_INDEX,
+    REPAIR_STATUS_MSG,
+    STATUS_CREW_INDEX,
+    STATUS_FEEDBACK
 } from './voyage.logic.js'
 
 
@@ -121,29 +128,29 @@ if (voyage.currentState === voyageStates.TRAVELING || voyage.currentState === vo
                     selector: ">"
             })
         }
-
+        
         if (SUPPLY_MENU_STATE === SUPPLY_STATES.SUPPLY_LIST) {
             //Background Color
             guiComponents.drawPanel(0, 0, guiComponents.screenWidth, guiComponents.screenHeight, 
                 {fillColor: r.BLACK, opacity: 0.3, borderEnabled: false, gradient: false}
             )
             
-            guiComponents.drawPanel(50, 40, 540, 220) //Supply List Panel
+            guiComponents.drawPanel(30, 34, 580, 260) //Supply List Panel
             
-            guiComponents.drawPanel(16, 320, 610, 140) //Description List Panel
+            guiComponents.drawPanel(16, 320, 604, 140) //Description List Panel
             
-            r.DrawTextEx(font, "Item:", {x: 80, y: 50}, 12, 2, r.RAYWHITE)
-            r.DrawTextEx(font, "Qty:", {x: 270, y: 50}, 12, 2, r.RAYWHITE)
+            r.DrawTextEx(font, "Item:", {x: 60, y: 50}, 12, 2, r.RAYWHITE)
+            r.DrawTextEx(font, "Qty:", {x: 250, y: 50}, 12, 2, r.RAYWHITE)
             
             //Supply List Text
-            guiComponents.drawDynamicList(SUPPLY_LIST, SUPPLY_LIST_INDEX, 60, 70, 190, 220, font, { 
+            guiComponents.drawDynamicList(SUPPLY_LIST, SUPPLY_LIST_INDEX, 40, 70, 190, 220, font, { 
                 lineHeight: 20,
                 fontSize: 12,
                 selectedColor: r.YELLOW,
                 selector: ">"
             })
             //Qty List Text
-            guiComponents.drawDynamicList(SUPPLY_QTY_LIST, SUPPLY_LIST_INDEX, 270, 70, 65, 220, font, { 
+            guiComponents.drawDynamicList(SUPPLY_QTY_LIST, SUPPLY_LIST_INDEX, 250, 70, 65, 220, font, { 
                 lineHeight: 20,
                 fontSize: 12,
                 selectedColor: r.YELLOW,
@@ -157,16 +164,165 @@ if (voyage.currentState === voyageStates.TRAVELING || voyage.currentState === vo
     // Repair Menu Display
     //=================================================================================
     if (currentMenu === menuStates.REPAIR) {
-        //Though not really yet implemented, the items required and how much is based on ship type and durability level
-        //Ex: Schooner at 50% Durability only needs wood and sail cloth, but a brig needs wood, sail cloth and other items
+        const pct = voyage.shipMaxDurability > 0
+            ? Math.floor((voyage.shipDurability / voyage.shipMaxDurability) * 100)
+            : 100
+        const costs = voyage.getRepairCost()
+
+        // Dim backdrop + main repair panel
+        guiComponents.drawPanel(0, 0, guiComponents.screenWidth, guiComponents.screenHeight, {
+            fillColor: r.BLACK,
+            opacity: 0.3,
+            borderEnabled: false,
+            gradient: false,
+        })
+
+        guiComponents.drawPanel(30, 34, 580, 260)
+        r.DrawTextEx(font, `SHIP REPAIR - ${voyage.shipName || "Vessel"}`, { x: 50, y: 50 }, 14, 2, r.RAYWHITE)
+        r.DrawTextEx(
+            font,
+            `Durability: ${voyage.shipDurability}/${voyage.shipMaxDurability} (${pct}%)`,
+            { x: 50, y: 74 },
+            12,
+            2,
+            r.WHITE
+        )
+
+        r.DrawTextEx(font, "Required Materials:", { x: 50, y: 104 }, 12, 2, r.RAYWHITE)
+        if (costs.length === 0) {
+            r.DrawTextEx(font, "No repairs needed.", { x: 65, y: 126 }, 12, 2, r.GREEN)
+        } else {
+            costs.forEach((mat, idx) => {
+                const enough = mat.owned >= mat.required
+                const color = enough ? r.WHITE : r.RED
+                const line = `${mat.name}: ${mat.owned} / ${mat.required}`
+                r.DrawTextEx(font, line, { x: 65, y: 126 + idx * 20 }, 12, 2, color)
+            })
+        }
+
+        if (REPAIR_MENU_STATE === REPAIR_STATES.SELECT) {
+            guiComponents.drawMenuListRow(
+                REPAIR_MENU,
+                REPAIR_MENU_INDEX,
+                120,
+                245,
+                160,
+                20,
+                40,
+                font,
+                {
+                    fontSize: 13,
+                    selectedColor: r.YELLOW,
+                    selector: ">",
+                }
+            )
+        } else if (REPAIR_MENU_STATE === REPAIR_STATES.CONFIRM) {
+            r.DrawTextEx(
+                font,
+                "Confirm repair? [Enter: Confirm | Esc: Cancel]",
+                { x: 50, y: 248 },
+                12,
+                2,
+                r.YELLOW
+            )
+        }
+
+        // Bottom info / feedback panel
+        guiComponents.drawPanel(16, 320, 604, 140)
+        const statusText = REPAIR_STATUS_MSG || voyage.messageLog || "Select Repair Hull to spend materials and restore durability."
+        r.DrawTextEx(font, statusText, { x: 32, y: 340 }, 12, 2, r.RAYWHITE)
     }
     //=================================================================================
     // Full Status Menu Display
     //=================================================================================
     if (currentMenu === menuStates.STATUS) {
-        //Opens the status screen that displays the status of the crew with more detail
-        //Medicine can be used here to cure illnesses, but does not heal crew entirely
+        const crewArray = Object.values(voyage.crewMates ?? {})
+        const safeIdx = Math.max(0, Math.min(STATUS_CREW_INDEX, Math.max(0, crewArray.length - 1)))
+        const selectedCrew = crewArray[safeIdx] ?? null
+        const crewNames = crewArray.map(c => c.name ?? "Crewmate")
+        const medInfo = voyage.getMedicineItemInfo()
+        const medEffect = selectedCrew ? voyage.getMedicineEffect(selectedCrew) : null
 
+        guiComponents.drawPanel(0, 0, guiComponents.screenWidth, guiComponents.screenHeight, {
+            fillColor: r.BLACK,
+            opacity: 0.35,
+            borderEnabled: false,
+            gradient: false,
+        })
+
+        // Left panel: Crew roster
+        guiComponents.drawPanel(30, 34, 230, 260)
+        r.DrawTextEx(font, "CREW ROSTER", { x: 44, y: 46 }, 11, 1, r.RAYWHITE)
+
+        if (crewNames.length > 0) {
+            guiComponents.drawDynamicList(crewNames, safeIdx, 44, 70, 200, 205, font, {
+                lineHeight: 20,
+                fontSize: 10,
+                selectedColor: r.YELLOW,
+                selector: ">",
+            })
+        } else {
+            r.DrawTextEx(font, "No crew aboard.", { x: 44, y: 72 }, 10, 1, r.GRAY)
+        }
+
+        // Right panel: Selected crewman + medicine & voyage summary
+        guiComponents.drawPanel(272, 34, 338, 260)
+        r.DrawTextEx(font, "CREW & VOYAGE STATUS", { x: 286, y: 46 }, 11, 1, r.RAYWHITE)
+
+        if (selectedCrew) {
+            const illnessLabel = voyage.getCrewDisease(selectedCrew) ?? "None"
+            r.DrawTextEx(font, `Name: ${selectedCrew.name ?? "Unknown"}`, { x: 286, y: 66 }, 10, 1, r.WHITE)
+            r.DrawTextEx(font, `HP: ${selectedCrew.health ?? 0}/100`, { x: 286, y: 82 }, 10, 1, r.WHITE)
+            r.DrawTextEx(font, `Morale: ${selectedCrew.morale ?? "N/A"}`, { x: 455, y: 66 }, 10, 1, r.WHITE)
+            r.DrawTextEx(font, `Wage: ${selectedCrew.wage ?? 0}`, { x: 455, y: 82 }, 10, 1, r.WHITE)
+            r.DrawTextEx(font, `Disease: ${illnessLabel}`, { x: 286, y: 98 }, 10, 1, illnessLabel === "None" ? r.WHITE : r.YELLOW)
+
+            const medColor = medInfo.hasMedicine ? r.GREEN : r.RED
+            r.DrawTextEx(font, `${medInfo.name}: ${medInfo.qty} ${medInfo.unit}(s)`, { x: 286, y: 116 }, 10, 1, medColor)
+
+            if (medEffect?.canTreat) {
+                r.DrawTextEx(
+                    font,
+                    `Cure (${medEffect.severity}): +${medEffect.healAmount} HP (-${medEffect.cratesNeeded} ${medInfo.unit})`,
+                    { x: 286, y: 132 },
+                    10,
+                    1,
+                    r.RAYWHITE
+                )
+            }
+        } else {
+            r.DrawTextEx(font, "No crewmate selected.", { x: 286, y: 68 }, 10, 1, r.GRAY)
+        }
+
+        // Voyage & Ship summary
+        r.DrawTextEx(font, `Ship: ${voyage.shipName || "Vessel"}`, { x: 286, y: 156 }, 10, 1, r.RAYWHITE)
+        r.DrawTextEx(
+            font,
+            `Durability: ${Math.round(voyage.shipDurability)}/${voyage.shipMaxDurability}`,
+            { x: 286, y: 172 },
+            10,
+            1,
+            r.WHITE
+        )
+        r.DrawTextEx(font, `Speed: ${voyage.shipSpeed}`, { x: 286, y: 188 }, 10, 1, r.WHITE)
+        r.DrawTextEx(font, `Cargo: ${voyage.currCargo ?? 0}/${voyage.maxCargo ?? 0}`, { x: 286, y: 204 }, 10, 1, r.WHITE)
+        r.DrawTextEx(font, `Day: ${voyage.daysElapsed}`, { x: 286, y: 220 }, 10, 1, r.WHITE)
+        r.DrawTextEx(
+            font,
+            `Dist: ${Math.floor(voyage.distanceTraveled)}/${voyage.distanceToCover ?? 0}`,
+            { x: 430, y: 220 },
+            10,
+            1,
+            r.WHITE
+        )
+        r.DrawTextEx(font, `Avg Crew HP: ${voyage.getMeanHealth()}`, { x: 286, y: 236 }, 10, 1, r.WHITE)
+        r.DrawTextEx(font, `Passengers: ${voyage.currPassengers ?? 0}/${voyage.maxPassengers ?? 0}`, { x: 286, y: 252 }, 10, 1, r.WHITE)
+
+        // Bottom panel: Controls & feedback
+        guiComponents.drawPanel(16, 320, 604, 140)
+        const statusText = STATUS_FEEDBACK || voyage.messageLog || "Select a crewmate and press Enter to use Medicine."
+        guiComponents.drawParagraphBox(statusText, 32, 340, 260, font, { fontSize: 11, spacing: 1.6, textColor: r.RAYWHITE })
+        r.DrawTextEx(font, "Up/Down: Select   Enter: Use Medicine   Back: Esc", { x: 32, y: 425 }, 10, 1, r.RAYWHITE)
     }
 }
 

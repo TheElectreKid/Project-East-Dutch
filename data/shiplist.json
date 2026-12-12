@@ -7,7 +7,8 @@
     "crewSlots": 5,
     "speed": 1.5,
     "durability": 100,
-    "cost": 5000
+    "cost": 5000,
+    "shipClass": 1
   },
   "ship1": {
     "id": 1,
@@ -17,7 +18,8 @@
     "crewSlots": 10,
     "speed": 1.3,
     "durability": 180,
-    "cost": 10000
+    "cost": 10000,
+    "shipClass": 2
   },
   "ship2": {
     "id": 2,
@@ -27,6 +29,7 @@
     "crewSlots": 60,
     "speed": 1.0,
     "durability": 400,
-    "cost": 25000
+    "cost": 25000,
+    "shipClass": 3
   }
 }

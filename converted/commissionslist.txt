@@ -1,0 +1,206 @@
+[
+    {
+        "id": 1,
+        "title": "Spice Run to Port Caldera",
+        "type": "cargo",
+        "difficulty": "Novice",
+        "payout": 800,
+        "risk": "low",
+        "description": "A merchant house needs saffron and pepper delivered before the monsoon season cuts off the route.",
+        "cargo": 450,
+        "passengers": 0,
+        "route": {
+            "distance": 100,
+            "stormFrequency": 0.10,
+            "supplyFrequency": 0.20,
+            "piracyRisk": 0.05
+        }
+    },
+    {
+        "id": 2,
+        "title": "Timber Delivery to Fort Aldren",
+        "type": "cargo",
+        "difficulty": "Novice",
+        "payout": 650,
+        "risk": "low",
+        "description": "A colonial garrison needs lumber for barracks construction. Dull work, but the coin is reliable.",
+        "cargo": 750,
+        "passengers": 0,
+        "route": {
+            "distance": 80,
+            "stormFrequency": 0.08,
+            "supplyFrequency": 0.25,
+            "piracyRisk": 0.00
+        }
+    },
+    {
+        "id": 3,
+        "title": "Salt and Grain to Isla Maren",
+        "type": "cargo",
+        "difficulty": "Novice",
+        "payout": 700,
+        "risk": "low",
+        "description": "A small settlement is running thin on provisions. Straightforward waters, no complications expected.",
+        "cargo": 600,
+        "passengers": 0,
+        "route": {
+            "distance": 90,
+            "stormFrequency": 0.08,
+            "supplyFrequency": 0.20,
+            "piracyRisk": 0.00
+        }
+    },
+    {
+        "id": 4,
+        "title": "Textile Shipment to Port Vasseur",
+        "type": "cargo",
+        "difficulty": "Journeyman",
+        "payout": 1050,
+        "risk": "medium",
+        "description": "Fine cloth consigned to a noble house. The route skirts contested waters — the cargo is insured, your hull is not.",
+        "cargo": 500,
+        "passengers": 0,
+        "route": {
+            "distance": 160,
+            "stormFrequency": 0.15,
+            "supplyFrequency": 0.12,
+            "piracyRisk": 0.20
+        }
+    },
+    {
+        "id": 5,
+        "title": "Gunpowder Run to Cape Morren",
+        "type": "cargo",
+        "difficulty": "Journeyman",
+        "payout": 1100,
+        "risk": "medium",
+        "description": "A colonial militia is short on powder. Handle with care. A storm is not just an inconvenience on this run.",
+        "cargo": 400,
+        "passengers": 0,
+        "route": {
+            "distance": 150,
+            "stormFrequency": 0.25,
+            "supplyFrequency": 0.10,
+            "piracyRisk": 0.15
+        }
+    },
+    {
+        "id": 6,
+        "title": "Stolen Relics to the Aldric Consortium",
+        "type": "cargo",
+        "difficulty": "Expert",
+        "payout": 1400,
+        "risk": "high",
+        "description": "No questions asked. No manifest filed. You did not read this notice.",
+        "cargo": 300,
+        "passengers": 0,
+        "route": {
+            "distance": 220,
+            "stormFrequency": 0.15,
+            "supplyFrequency": 0.05,
+            "piracyRisk": 0.40
+        }
+    },
+    {
+        "id": 7,
+        "title": "War Supplies to the Eastern Reach",
+        "type": "cargo",
+        "difficulty": "Expert",
+        "payout": 1350,
+        "risk": "high",
+        "description": "Three factions are fighting over the Eastern Reach and all three want this shipment. Only one commissioned you. The other two will not ask nicely.",
+        "cargo": 950,
+        "passengers": 0,
+        "route": {
+            "distance": 240,
+            "stormFrequency": 0.20,
+            "supplyFrequency": 0.05,
+            "piracyRisk": 0.45
+        }
+    },
+    {
+        "id": 8,
+        "title": "Passage for a Merchant Family",
+        "type": "passenger",
+        "difficulty": "Novice",
+        "payout": 750,
+        "risk": "low",
+        "description": "A trading family relocating to a new port. They have luggage. A great deal of luggage.",
+        "cargo": 250,
+        "passengers": 4,
+        "route": {
+            "distance": 95,
+            "stormFrequency": 0.08,
+            "supplyFrequency": 0.22,
+            "piracyRisk": 0.02
+        }
+    },
+    {
+        "id": 9,
+        "title": "Colonial Administrator to Fort Briesse",
+        "type": "passenger",
+        "difficulty": "Novice",
+        "payout": 700,
+        "risk": "low",
+        "description": "A newly appointed official needs transport to his post. He will complain about the accommodations. Ignore him.",
+        "cargo": 50,
+        "passengers": 1,
+        "route": {
+            "distance": 85,
+            "stormFrequency": 0.08,
+            "supplyFrequency": 0.22,
+            "piracyRisk": 0.00
+        }
+    },
+    {
+        "id": 10,
+        "title": "Missionary Convoy to the Southern Isles",
+        "type": "passenger",
+        "difficulty": "Journeyman",
+        "payout": 950,
+        "risk": "medium",
+        "description": "Eight missionaries bound for uncharted territory. They are fearless in faith and helpless in a storm. Keep them alive.",
+        "cargo": 150,
+        "passengers": 8,
+        "route": {
+            "distance": 180,
+            "stormFrequency": 0.30,
+            "supplyFrequency": 0.08,
+            "piracyRisk": 0.10
+        }
+    },
+    {
+        "id": 11,
+        "title": "Disgraced Noble to Exile at Port Senna",
+        "type": "passenger",
+        "difficulty": "Journeyman",
+        "payout": 1000,
+        "risk": "medium",
+        "description": "A lord stripped of title needs quiet passage before his creditors find him. He is being followed. You were not told this upfront.",
+        "cargo": 100,
+        "passengers": 2,
+        "route": {
+            "distance": 155,
+            "stormFrequency": 0.12,
+            "supplyFrequency": 0.12,
+            "piracyRisk": 0.25
+        }
+    },
+    {
+        "id": 12,
+        "title": "Witness Transport for the Crown Tribunal",
+        "type": "passenger",
+        "difficulty": "Expert",
+        "payout": 1350,
+        "risk": "high",
+        "description": "A key witness in a high treason trial must arrive alive. Several parties have a strong interest in the contrary.",
+        "cargo": 80,
+        "passengers": 3,
+        "route": {
+            "distance": 210,
+            "stormFrequency": 0.18,
+            "supplyFrequency": 0.06,
+            "piracyRisk": 0.40
+        }
+    }
+]
