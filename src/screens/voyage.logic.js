@@ -306,30 +306,19 @@ if (gameState.loadingScreen) {
 
 
     //===========================================================================================================================
-    //  Menu logic for currentState at PIRATE_RAID
-    if (voyage.currentState === voyageStates.PIRATE_RAID) {
-
+    //  Menu logic Override during EVENT
+    if (voyage.currentState === voyageStates.EVENT) {
+        
     }
-    //===========================================================================================================================
-    //  Menu logic for currentState at DISEASE_EVENT
-    if (voyage.currentState === voyageStates.DISEASE_EVENT) {
-
-    }
-    //===========================================================================================================================
-    //  Menu logic for currentState at WEATHER_EVENT
-    if (voyage.currentState === voyageStates.WEATHER_EVENT) {
-
-    }
-    //===========================================================================================================================
 
 
 //=================================================================================
 
 //=================================================================================
-
-voyage.updateVoyage()
-
-
+// Voyage run function. Which only runs when voyage.currentState is at DOCK or TRAVELING
+    if (voyage.currentState === voyageStates.DOCK || voyage.currentState === voyageStates.TRAVELING) {
+        voyage.updateVoyage()
+    }
 }
 
 export { update, water, voyage, voyageStates, weatherStates}

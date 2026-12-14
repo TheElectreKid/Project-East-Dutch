@@ -1,17 +1,16 @@
+import { GAME_DATA } from "./paths.js"
+import r from 'raylib'
+import fs from 'fs'
+import { eventManager, evntChcRolls} from "./events.js"
 import { gameState } from "./gameState.js"
 import { playerCurrent } from "./player.js"
 import { randomIntwithRange, randomNumwithRange, calculateMean, getPercentage} from "./utils.js"
 import { supplyShop, supplyItemData} from "./supply.js"
-import r from 'raylib'
-import { GAME_DATA } from "./paths.js"
-import fs from 'fs'
 
 const voyageStates = Object.freeze({
     DOCK: 0,
     TRAVELING: 1,
-    PIRATE_RAID: 2,
-    DISEASE_EVENT: 3,
-    WEATHER_EVENT: 4,
+    EVENT: 2,
 })
 
 //Low risk
@@ -32,10 +31,10 @@ const voyageStates = Object.freeze({
     // * Saline Fog:
         // • Effect: Lose 5 durability. Corrosion makes navigation difficult.
         // • Resource Impact: Mist spoils barrels; lose 20% of current water resources.
-// * The Perfect Tempest (Rare Severe Storm):
-    // • Effect: Lose 30 to 45 durability.
-    // • RNG Exception: If current durability is below 40, a random crewmate takes 20 damage from being swept across the deck.
-    // • Resource Impact: Ruptures storage; lose 30% of current water resources.
+    // * The Perfect Tempest (Rare Severe Storm):
+        // • Effect: Lose 30 to 45 durability.
+        // • RNG Exception: If current durability is below 40, a random crewmate takes 20 damage from being swept across the deck.
+        // • Resource Impact: Ruptures storage; lose 30% of current water resources.
 
 //NOTE: Risk factors doesn't isolate weather events, it simply "unlocks" which weather events are available when weather rolls
 
@@ -66,11 +65,11 @@ const shipTypes = Object.freeze({
 })
 
 const diseaseTypes = Object.freeze({
-    SCURVY: "Scurvy",
-    TYPHUS: "Typhus",
-    YELLOW_FEVER: "Yellow Fever",
-    DYSENTERY: "Dysentery",
-    SMALLPOX: "Smallpox",
+    SCURVY: 0,
+    TYPHUS: 1,
+    YELLOW_FEVER: 2,
+    DYSENTERY: 3,
+    SMALLPOX: 4,
 })
 
 //#region Voyage Object
@@ -217,52 +216,29 @@ const voyage = {
             }
         }
 
-        //Normal Events when a day elapses
+        //Heal crewMates for every day elapsed
         if (this.daysElapsed > this.lastDaysElapsed) { 
             //Days heal crewmates slowly
             this.healCrewMates()
         }
-
-
-        //Event Triggers ===============================================================================
-            //Event triggers are simple flags the picks between the four random possible events
-            //these triggers don't gurantee that these events actually happen. This set of instructions
-            //are simply for event picking as only one can event can only happen at a given moment.
-            //The actual event roll happens at the method in the next few lines of code.
-        //==============================================================================================
+        //Event Trigger ===============================================================================
         if (this.eventTrigger) {
-            //Events Picker
-            //Picks what event "could" happen
-            const eventIdx = randomIntwithRange(0, 3)
-            switch (eventIdx) {
-                case 0:
-                    //SAFE! NOTHING HAPPENS
-                    {
-                    this.eventTrigger = false
-                    return
-                    }
-                case 1: 
-                    //PIRATE RAID, Roll RNG
-                    {
-                    this.eventRoll(1)
-                    this.eventTrigger = false
-                    return
-                    }
-                case 2:
-                    //DISEASE EVENT, Roll RNG
-                    {
-                    this.eventRoll(2)
-                    this.eventTrigger = false
-                    return
-                    }
-                case 3:
-                    //WEATHER EVENT, Roll RNG
-                    {
-                    this.eventRoll(3)
-                    this.eventTrigger = false
-                    return
-                    }
-            }   
+            this.eventTrigger = false
+            const eventID = eventManager.eventRoll()
+
+            if (eventID === 0) {
+                // When eventID is 0, nothing happens (equivalent to NONE)
+                return
+            }
+
+            // Otherwise, retrieve the dedicated event chance roll method via the received event ID from eventRoll
+            const chanceRoll = evntChcRolls[eventID]
+            // When there's a method, run it.
+            if (chanceRoll) {
+                chanceRoll()
+            } else {
+                console.log(`No roll() method for event flag: ${eventID}`)
+            }
         }
     },
 
@@ -278,49 +254,7 @@ const voyage = {
     },
     //==========================================================================================================================
 
-    //Event Roll ===============================================================================================================
-        //The event roll method is the final method before running the event itself. It calculates various factors
-        //based on the selected random event that can happen.
-    //==========================================================================================================================
-    eventRoll(eventID) {
-        //Map the event ID cleanly using an object lookup
-        const eventFactors = {
-            1: this.piracyRisk,
-            2: this.getDiseaseRiskFactor(), //Get the health factor by calculating the average health
-            3: this.stormFrequency
-        };
-        const eventFactor = eventFactors[eventID] ?? 0;
-        const durabilityFactor = (this.shipMaxDurability - this.shipDurability) / this.shipMaxDurability;
-        const speedFactor = this.shipSpeed || 1; // Safeguard against division by zero!
-        const x = eventFactor + durabilityFactor / speedFactor;
-        const eventChance = x / speedFactor;
-        const triggerCheck = randomNumwithRange(0.0, 1.00);
 
-        if (eventChance > triggerCheck) {
-            //Trigger the event using the updateEvent method
-            this.updateEvent(eventID)
-        }
-    },
-
-    //==========================================================================================================================
-    //updateEvent() is a helper method that picks which update method should run, since each event is unique in its functionality
-    //they are written as functions outside the voyage object-literal. It scales better rather than bloat an entire method dedicated
-    //to differing blocks of code.
-    //==========================================================================================================================
-    updateEvent(eventID) {
-        //rest of the logic... tied to updateEvent only
-        switch (eventID) {
-            case 1: 
-                voyage.currentState = voyageStates.PIRATE_RAID
-                return pirateUpdate()
-            case 2: 
-                voyage.currentState = voyageStates.DISEASE_EVENT
-                return diseaseUpdate()
-            case 3:
-                voyage.currentState = voyageStates.WEATHER_EVENT
-                return weatherUpdate()
-        }
-    },
     //============================================================================================================================
     // The following methods in this section of the object are for display purposes. 
     //============================================================================================================================  
@@ -395,17 +329,17 @@ const voyage = {
         switch (this.supplyUse) {
             case supplyUseStates.BARELY: {
                 Object.values(this.crewMates).forEach(crew => {
-                crew.health = Math.min(100, crew.health + 1);
+                crew.health = Math.min(100, crew.health + 0.5);
                 });
             }
             case supplyUseStates.MEAGER: {
                 Object.values(this.crewMates).forEach(crew => {
-                crew.health = Math.min(100, crew.health + 2);
+                crew.health = Math.min(100, crew.health + 1);
                 });
             }
             case supplyUseStates.FILLING: {
                 Object.values(this.crewMates).forEach(crew => {
-                crew.health = Math.min(100, crew.health + 3);
+                crew.health = Math.min(100, crew.health + 1.5);
                 });
             }
         }
@@ -530,6 +464,8 @@ const voyage = {
         return { id, name, unit, qty, hasMedicine: qty > 0 }
     },
 
+
+    //Note: disease field may be none existent as of writing. Resolve sooner or later
     getCrewDisease(crewMate) {
         if (!crewMate) return null
         const raw = crewMate.disease ?? crewMate.illness ?? null
@@ -720,190 +656,6 @@ const voyage = {
     },
 }
 //#endregion
-
-//Event logic goes here!! ==============================================================
-//This section holds all the event logic
-//#region EVENT LOGIC
-
-function pirateUpdate() {
-    if (voyage.currentState === voyageStates.PIRATE_RAID) {
-        //Run the event and loop it
-        console.log("A Jolly Roger is upon us!")
-    }
-}
-
-//========================================================================================
-// The weather update unlike other weather events isn't a continous function, its effects are only
-// applied once, but the 
-//========================================================================================
-function weatherUpdate() {
-    //Change weather
-    changeWeather()
-
-    switch (voyage.currentWeather) {
-        case weatherStates.FAIR_WINDS:
-            voyage.shipSpeed = voyage.shipDefaultSpeed
-        case weatherStates.CALM_DOLDRUMS: {
-            voyage.shipSpeed = voyage.shipDefaultSpeed
-            const debuff = voyage.shipSpeed - 0.5
-            voyage.shipSpeed = debuff
-            voyage.log("Weather Update: The skies are clear! Cap'n!")
-            return }
-        case weatherStates.TROPICAL_TORRENT: {
-            voyage.shipSpeed = voyage.shipDefaultSpeed
-            const buff = voyage.shipSpeed + 0.2
-            voyage.shipSpeed = buff
-            voyage.log("Weather Update: Sudden downpour, the winds are shaking us!")
-            return }
-        case weatherStates.GALE_FORCE_WINDS: {
-            voyage.shipSpeed = voyage.shipDefaultSpeed
-            const buff = voyage.shipSpeed + 0.3
-            voyage.shipSpeed = buff
-            const debuffRoll = randomIntwithRange(0, 100)
-            if (roll > 75 && roll <= 100) {
-                const debuff = voyage.shipDurability - 5
-                voyage.shipDurability = debuff
-            }          
-            return }
-        case weatherStates.ROUGH_SWELLS: {
-            voyage.shipSpeed = voyage.shipDefaultSpeed
-            const buff = voyage.shipSpeed + 0.5
-            voyage.shipSpeed = buff
-            const debuffRoll = randomIntwithRange(0, 100)
-            if (debuffRoll > 80 && debuffRoll <= 100) {
-                const debuffPower = randomIntwithRange(10, 15)
-                const debuff = voyage.shipDurability - debuffPower
-                voyage.shipDurability = debuff
-            }
-            return }
-        case weatherStates.SALINE_FOG: {
-            voyage.shipSpeed = voyage.shipDefaultSpeed
-            const debuffRoll = randomIntwithRange(0, 100)
-            if (roll > 50 && roll <= 100) {
-                const debuff = voyage.shipDurability - 5
-                voyage.shipDurability = debuff
-            }       
-            return }
-        case weatherStates.TEMPEST: {
-            voyage.shipSpeed = voyage.shipDefaultSpeed
-            const buff = voyage.shipSpeed + 0.8
-            voyage.shipSpeed = buff
-            voyage.log("Weather Update: A monstrous tempest bears down on us!")
-
-            if (voyage.shipDurability < 40) {
-                //Damage random crew mate with 20 dmg
-                const crewIds = Object.keys(voyage.crewMates)
-                if (crewIds.length > 0) {
-                    const randomIndex = randomIntwithRange(0, crewIds.length - 1)
-                    const crewId = crewIds[randomIndex]
-                    voyage.dmgCrewMate(crewId, 20)
-                }
-
-                //Lose 30% of current water reserves
-                const waterId = supplyShop.lookupItemID['water']
-                const currentWater = voyage.inventory[waterId] ?? 0
-                voyage.inventory[waterId] = Math.floor(currentWater * 0.7)
-            }
-
-            return }    
-            
-    }
-
-}
-
-//========================================================================================
-// Change the numbers to balance this mechanic, the AND statements partitions the rolls between 0-100
-// to determine the chances of certain weather events based on the risk level. 
-// Risk levels do not necessarily make other weather events less likely, it simply adds more and you
-// should adjust the rolls accordingly.
-//========================================================================================
-function changeWeather() {
-    if (voyage.currentState === voyageStates.WEATHER_EVENT) {
-        const roll = randomIntwithRange(0, 100)
-
-        // ==============================================================
-        if (voyage.risk === 0) {
-            if (roll <= 50) {
-                voyage.currentWeather = weatherStates.FAIR_WINDS
-                return
-            }
-            if (roll > 50 && roll <= 80) {
-                voyage.currentWeather = weatherStates.CALM_DOLDRUMS
-                return
-            }
-            if (roll > 80 && roll <= 100) {
-                voyage.currentWeather = weatherStates.TROPICAL_TORRENT
-                return
-            }
-        }
-    
-        // ==============================================================
-        if (voyage.risk === 1) {
-            if (roll <= 20) {
-                voyage.currentWeather = weatherStates.FAIR_WINDS
-                return 
-            }
-            if (roll > 20 && roll <= 50) {
-                voyage.currentWeather = weatherStates.CALM_DOLDRUMS
-                return
-            }
-            if (roll > 50 && roll <= 75) {
-                voyage.currentWeather = weatherStates.TROPICAL_TORRENT
-                return
-            }
-            if (roll > 75 && roll <= 88) {
-                voyage.currentWeather = weatherStates.GALE_FORCE_WINDS
-                return
-            }
-            if (roll > 88 && roll <= 100) {
-                voyage.currentWeather = weatherStates.ROUGH_SWELLS
-                return
-            }
-        }
-
-        // ==============================================================
-        if (voyage.risk >= 2) {
-            if (roll <= 10) {
-                voyage.currentWeather = weatherStates.FAIR_WINDS
-                return
-            }
-            if (roll > 10 && roll <= 25) {
-                voyage.currentWeather = weatherStates.CALM_DOLDRUMS
-                return
-            }
-            if (roll > 25 && roll <= 45) {
-                voyage.currentWeather = weatherStates.TROPICAL_TORRENT
-                return
-            }
-            if (roll > 45 && roll <= 65) {
-                voyage.currentWeather = weatherStates.GALE_FORCE_WINDS
-                return
-            }
-            if (roll > 65 && roll <= 80) {
-                voyage.currentWeather = weatherStates.ROUGH_SWELLS
-                return
-            }
-            if (roll > 80 && roll <= 90) {
-                voyage.currentWeather = weatherStates.SALINE_FOG
-                return
-            }
-            if (roll > 90 && roll <= 100) {
-                voyage.currentWeather = weatherStates.TEMPEST
-                return
-            }
-        }
-        // ==============================================================
-    }
-}
-
-//========================================================================================
-
-function diseaseUpdate() {
-    if (voyage.currentState === voyageStates.DISEASE_EVENT) {
-        //Run the event and loop it
-        console.log("Disease Event is running")
-    }
-}
 
 //========================================================================================
 
