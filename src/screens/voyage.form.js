@@ -7,6 +7,11 @@ import {
     voyage, 
     voyageStates, 
     weatherStates,
+    eventID,
+    eventManager,
+    pirateEvent,
+    weatherEvent,
+    diseaseEvent,
     menuStates,
     currentMenu,
     ACTION_MENU,
@@ -331,23 +336,20 @@ if (voyage.currentState === voyageStates.TRAVELING || voyage.currentState === vo
 //Event Screens
 //Displays on top of all other menus and backgrounds
 //===========================================================================================================================
-
-//===========================================================================================================================
-//  Menu Display for currentState at PIRATE_RAID
-if (voyage.currentState === voyageStates.PIRATE_RAID) {
-
+if (voyage.currentState === voyageStates.EVENT) {
+    if (eventManager.currEvent === eventID.PIRATE_EVENT) {
+        pirateEvent.draw(font)
+    } else if (eventManager.currEvent === eventID.WEATHER_EVENT) {
+        weatherEvent.draw(font)
+    } else if (eventManager.currEvent === eventID.DISEASE_EVENT) {
+        diseaseEvent.draw(font)
+    }
 }
 //===========================================================================================================================
-//  Menu Display for currentState at DISEASE_EVENT
-if (voyage.currentState === voyageStates.DISEASE_EVENT) {
 
+if (voyage.currentState === voyageStates.NOTICE) {
+    guiComponents.drawPopUp(font)
 }
-//===========================================================================================================================
-//  Menu Display for currentState at WEATHER_EVENT
-if (voyage.currentState === voyageStates.WEATHER_EVENT) {
-
-}
-//===========================================================================================================================
 
 
 

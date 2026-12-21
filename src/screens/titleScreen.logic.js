@@ -7,8 +7,10 @@ function update(gameState) {
     if (inputHandler.isConfirm()) {
         audioManager.playConfirmSound()
         transitionStateTo(gameState, "SAVE_SELECT")
-
     }
+
+    audioManager.playPirate4()
+    audioManager.playSeaCalm()
 
     if (DEV_MODE && inputHandler.isF2()) {
         devJumpToVoyage()

@@ -11,6 +11,7 @@ const voyageStates = Object.freeze({
     DOCK: 0,
     TRAVELING: 1,
     EVENT: 2,
+    NOTICE: 3
 })
 
 //Low risk
@@ -103,6 +104,7 @@ const voyage = {
 
     //Voyage State fields
     currentState: voyageStates.TRAVELING,
+    prevCurrState: -1,
     currentWeather: weatherStates.FAIR_WINDS, 
     supplyUse: supplyUseStates.FILLING,
     gameSecs: 0,
@@ -110,13 +112,12 @@ const voyage = {
     lastDaysElapsed: 0,
     daysElapsed: 0,
     distanceCovered: 0,
-    messageLog: "",
-    messageBool: false,
 
     //Voyage Display fields
     invDisplayList: [],
     invDisplayNames: [],
     invDisplayQtys: [], 
+    noticeMsg: "",
 
     initVoyage() {
         // --- Guard Clauses ---
@@ -198,7 +199,7 @@ const voyage = {
 
         //Even when not moving, time must still pass. 
         //Every twenty-four seconds, a day will have passed
-        if (this.gameSecs >= 24) {
+        if (this.gameSecs >= 6) {
             this.gameSecs = 0
             this.lastDaysElapsed = this.daysElapsed
             this.daysElapsed++
@@ -211,8 +212,9 @@ const voyage = {
                 this.distanceTraveled = this.distanceTraveled + this.shipSpeed
             }
             //If a day has passed during the travel state, set eventTrigger to true
-            if (this.daysElapsed > this.lastDaysElapsed) { 
+            if (this.lastDaysElapsed < this.daysElapsed) { 
                 this.eventTrigger = true
+                this.lastDaysElapsed = this.daysElapsed
             }
         }
 
@@ -225,28 +227,39 @@ const voyage = {
         if (this.eventTrigger) {
             this.eventTrigger = false
             const eventID = eventManager.eventRoll()
+            const chanceRoll = evntChcRolls[eventID]    //Retrieve the chance roll method of the selected event from evntChcRolls
+                                                        //and store it inside const 'chanceRoll'
 
-            if (eventID === 0) {
-                // When eventID is 0, nothing happens (equivalent to NONE)
-                return
-            }
-
-            // Otherwise, retrieve the dedicated event chance roll method via the received event ID from eventRoll
-            const chanceRoll = evntChcRolls[eventID]
-            // When there's a method, run it.
+            //If retrieve is successful, call the stored method through chanceRoll's name
             if (chanceRoll) {
-                chanceRoll()
+                chanceRoll() //If you're wonderng where the function definition is... It's above
+                return
             } else {
                 console.log(`No roll() method for event flag: ${eventID}`)
             }
         }
+
     },
 
     //=========================================================================================================================
     log(text) {
         console.log(text)
-        voyage.messageLog = text
-        voyage.messageBool = true
+        voyage.prevCurrState = voyage.currentState
+        voyage.currentState = voyageStates.NOTICE
+        voyage.noticeMsg = text
+
+        let timer = 0
+        //Set gameSecs as the primary tracker for time
+        timer += r.GetFrameTime()
+
+        //Even when not moving, time must still pass. 
+        //Every twenty-four seconds, a day will have passed
+        if (timer >= 2) {
+            this.gameSecs = 0
+            timer = voyage.prevCurrState  
+        }
+
+
         // I need a better log, something with a buffer where every message is store temporarily and it must be cleared out 
         // by the player one by one until the buffer is cleared
         // or we could just do a chat thing and render the console.log itself so that every change during gameplay is immediate, making 
@@ -422,14 +435,12 @@ const voyage = {
 
     repairShip(restoreAmount = null) {
         if (this.shipDurability >= this.shipMaxDurability) {
-            this.log("Hull is already at full durability!")
             return { ok: false, reason: "FULL_DURABILITY" }
         }
 
         const costs = this.getRepairCost()
         const missingMaterials = costs.filter(item => item.owned < item.required)
         if (missingMaterials.length > 0) {
-            this.log("Not enough repair materials!")
             return { ok: false, reason: "MISSING_MATERIALS", missingMaterials }
         }
 
@@ -583,7 +594,6 @@ const voyage = {
         }
 
         if (!med.hasMedicine || med.qty < effect.cratesNeeded) {
-            this.log(`Not enough ${med.name} to treat ${crewMate.name}.`)
             return {
                 ok: false,
                 message: `Need ${effect.cratesNeeded} ${med.unit} of ${med.name} (have ${med.qty}).`,
@@ -604,7 +614,6 @@ const voyage = {
         }
 
         const msg = `Cured ${effect.disease} on ${crewMate.name} (+${crewMate.health - prevHealth} HP, used ${effect.cratesNeeded} ${med.unit}).`
-        this.log(msg)
         return { ok: true, message: msg }
     },
 

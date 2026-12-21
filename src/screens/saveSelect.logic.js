@@ -121,6 +121,8 @@ function handlePromptInput(gameState) {
                     audioManager.playChimeSound()
                     console.log("Save loaded, proceeding to preparation")
                     promptState = null
+                    audioManager.stopMusic()
+                    audioManager.stopAmbiance()
                     transitionStateTo(gameState, "PREPARATION")
                     break
                 case "empty":

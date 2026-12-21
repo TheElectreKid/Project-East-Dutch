@@ -1,4 +1,5 @@
 import { gameState, gameStateHandler } from './gameState.js' 
+import { audioManager } from './audio.js';
 import r from 'raylib'
 import { render } from './renderer.js'
 
@@ -11,6 +12,9 @@ function startGame(font, target, gameScreenWidth, gameScreenHeight) {
         const scale = Math.min(r.GetScreenWidth() / gameScreenWidth, r.GetScreenHeight() / gameScreenHeight);
 
         gameStateHandler(gameState)
+        audioManager.updateMusic()
+        audioManager.updateAmbiance()
+        
 
         r.BeginTextureMode(target)
         r.ClearBackground(r.BLACK)

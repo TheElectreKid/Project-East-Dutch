@@ -1,0 +1,9 @@
+# Dependencies
+node_modules/
+
+# Ignore third-party music and ambiance files, keep empty folders
+assets/audio/music/*
+!assets/audio/music/.gitkeep
+
+assets/audio/ambiance/*
+!assets/audio/ambiance/.gitkeep

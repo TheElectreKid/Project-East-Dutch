@@ -6,6 +6,8 @@ import { audioManager } from "../audio.js"
 import { randomIntwithRange } from "../utils.js"
 
 import { voyage, voyageStates, weatherStates, supplyUseStates } from "../voyage.js"
+import { eventID, eventManager, pirateEvent, weatherEvent, diseaseEvent } from "../events.js"
+
 import { water } from "../water.js"
 
 export const menuStates = Object.freeze({
@@ -305,10 +307,17 @@ if (gameState.loadingScreen) {
     }
 
 
-    //===========================================================================================================================
+//===========================================================================================================================
     //  Menu logic Override during EVENT
     if (voyage.currentState === voyageStates.EVENT) {
-        
+        if (eventManager.currEvent === eventID.PIRATE_EVENT) {
+            pirateEvent.update()
+        } else if (eventManager.currEvent === eventID.WEATHER_EVENT) {
+            weatherEvent.update()
+        } else if (eventManager.currEvent === eventID.DISEASE_EVENT) {
+            diseaseEvent.update()
+        }
+        return
     }
 
 
@@ -319,6 +328,27 @@ if (gameState.loadingScreen) {
     if (voyage.currentState === voyageStates.DOCK || voyage.currentState === voyageStates.TRAVELING) {
         voyage.updateVoyage()
     }
+    
+    if (voyage.currentState === voyageStates.NOTICE) {
+        guiComponents.showPopUp(voyage.noticeMsg)
+        if (inputHandler.isConfirm()) {
+            guiComponents.closePopUp()
+        }
+    } else {
+        guiComponents.closePopUp()
+    }
 }
 
-export { update, water, voyage, voyageStates, weatherStates}
+export {
+    update,
+    water,
+    voyage,
+    voyageStates,
+    weatherStates,
+    supplyUseStates,
+    eventID,
+    eventManager,
+    pirateEvent,
+    weatherEvent,
+    diseaseEvent,
+}

@@ -31,7 +31,6 @@ Implementation To-Do-List:
         - Use the main files outside the screens folder
         - Leave space for the sprites and 
 
-
     - Game loop for the journey state 
 
     - Designing the textures for the game
