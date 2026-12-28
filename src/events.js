@@ -257,13 +257,11 @@ export const weatherEvent = {
                 voyage.shipSpeed = voyage.shipDefaultSpeed
                 const debuff = voyage.shipSpeed - 0.5
                 voyage.shipSpeed = debuff
-                voyage.log("Weather Update: The skies are clear now, Cap'n!")
                 return }
             case weatherStates.TROPICAL_TORRENT: {
                 voyage.shipSpeed = voyage.shipDefaultSpeed
                 const buff = voyage.shipSpeed + 0.2
                 voyage.shipSpeed = buff
-                voyage.log("Weather Update: Sudden downpour, the winds are shaking us!")
                 return }
             case weatherStates.GALE_FORCE_WINDS: {
                 voyage.shipSpeed = voyage.shipDefaultSpeed
@@ -298,7 +296,6 @@ export const weatherEvent = {
                 voyage.shipSpeed = voyage.shipDefaultSpeed
                 const buff = voyage.shipSpeed + 0.8
                 voyage.shipSpeed = buff
-                voyage.log("Weather Update: A monstrous tempest bears down on us!")
 
                 if (voyage.shipDurability < 40) {
                     //Damage random crew mate with 20 dmg

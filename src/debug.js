@@ -6,10 +6,15 @@ import { voyage } from "./voyage.js"
 
 // Toggle this to false when you are ready to build a release package
 export const DEV_MODE = true
+export let DEBUG = false
+
+export function debugOFF() {
+    DEBUG = false
+}
 
 export function devJumpToVoyage() {
     if (!DEV_MODE) return
-
+    DEBUG = true
     gameState.clearGlobalGameState()
     console.log("[DEV MODE] Bypassing setup... Launching instant voyage test.")
     // 1. Set up a dummy active commission
@@ -23,7 +28,7 @@ export function devJumpToVoyage() {
         cargo: 100,
         passengers: 0,
         route: {
-            distance: 100,
+            distance: 50,
             stormFrequency: 0.10,
             supplyFrequency: 0.20,
             piracyRisk: 0.05
@@ -35,7 +40,7 @@ export function devJumpToVoyage() {
         playerCurrent.loadedPlayerData = {
             name: "DevTester",
             money: 10000,
-            inventory: { "0": 50, "1": 100, "3": 30}, // Food and Water IDs
+            inventory: { "0": 50, "1": 100, "3": 30, "20": 30}, // Food and Water IDs
             currentShip: {
                 id: 0,
                 name: "Sloop",

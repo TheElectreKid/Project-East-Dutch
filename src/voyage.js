@@ -7,6 +7,7 @@ import { playerCurrent } from "./player.js"
 import { randomIntwithRange, randomNumwithRange, calculateMean, getPercentage} from "./utils.js"
 import { supplyShop, supplyItemData } from "./supply.js"
 
+
 const resultData = {}
 
 const voyageStates = Object.freeze({
