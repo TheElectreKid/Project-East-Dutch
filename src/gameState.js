@@ -11,6 +11,8 @@ import { update as updateShipBuilder} from './screens/shipBuilder.logic.js'
 import { update as updateTavern } from './screens/tavern.logic.js'
 import { update as updateCommissionSelect } from './screens/commission.logic.js'
 import { update as updateDeparture } from './screens/departure.logic.js'
+import { update as updateResult } from './screens/results.logic.js'
+import { update as updateGameOver } from './screens/gameover.logic.js'
 
 const gameState = {
     current: "TITLE_SCREEN",
@@ -84,6 +86,8 @@ function gameStateHandler(gameState) {
         case "TAVERN":        updateTavern(gameState);      break 
         case "COMMISSION_SELECT": updateCommissionSelect(gameState); break
         case "DEPARTURE":     updateDeparture(gameState);   break
+        case "RESULT":        updateResult(gameState);      break
+        case "GAME_OVER":     updateGameOver(gameState);    break
     }
 }
 

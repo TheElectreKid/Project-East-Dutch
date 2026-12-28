@@ -229,6 +229,8 @@ function handleNewName(gameState, answer) {
             audioManager.playChimeSound()
             saveDisplay.handleSaveDataNames()
             transitionStateTo(gameState, "PREPARATION")
+            audioManager.stopMusic()
+            audioManager.stopAmbiance()
             return true
         }
 

@@ -198,11 +198,13 @@ export const pirateEvent = {
 
         guiComponents.drawPanel(40, 40, 560, 260)
         r.DrawTextEx(font, "PIRATE STANDOFF", { x: 60, y: 58 }, 15, 2, r.RED)
-        r.DrawTextEx(font, `Your Strength: ${this.playerStrength}   Pirate Strength: ${this.pirateStrength}`, { x: 60, y: 86 }, 12, 2, r.RAYWHITE)
-        r.DrawTextEx(font, `Odds of Winning: ${this.winOdds}%   Annihilation Risk: ${this.annihilationRisk}%`, { x: 60, y: 108 }, 12, 2, r.YELLOW)
-        r.DrawTextEx(font, `Surrender Cost: -${this.surrenderCargoLoss} Cargo`, { x: 60, y: 130 }, 12, 2, r.ORANGE)
+        r.DrawTextEx(font, `Your Strength: ${this.playerStrength}`, { x: 60, y: 86 }, 12, 2, r.RAYWHITE)
+        r.DrawTextEx(font, `Pirate Strength: ${this.pirateStrength}`, { x: 60, y: 108 }, 12, 2, r.RAYWHITE)
+        r.DrawTextEx(font, `Odds of Winning: ${this.winOdds}%`, { x: 60, y: 130 }, 12, 2, r.YELLOW)
+        r.DrawTextEx(font, `Annihilation Risk: ${this.annihilationRisk}%`, { x: 60, y: 152 }, 12, 2, r.YELLOW)
+        r.DrawTextEx(font, `Surrender Cost: -${this.surrenderCargoLoss} Cargo`, { x: 60, y: 174 }, 12, 2, r.ORANGE)
 
-        guiComponents.drawMenuList(this.choices, this.menuIndex, 65, 165, 24, font, {
+        guiComponents.drawMenuList(this.choices, this.menuIndex, 80, 165, 24, font, {
             fontSize: 13,
             selectedColor: r.YELLOW,
             selector: ">",
@@ -310,7 +312,7 @@ export const weatherEvent = {
                     //Lose 30% of current water reserves
                     const waterId = supplyShop.lookupItemID['water']
                     const currentWater = voyage.inventory[waterId] ?? 0
-                    voyage.inventory[waterId] = Math.floor(currentWater * 0.7)
+                    voyage.useItem(waterId, currentWater - Math.floor(currentWater * 0.7))
                 }
 
                 return }    
@@ -454,6 +456,8 @@ export const diseaseEvent = {
             this.acknowledged = false
             eventManager.currEvent = eventID.DISEASE_EVENT
             voyage.currentState = voyageStates.EVENT
+            const ids = Object.keys(voyage.crewMates)
+            if (ids.length) voyage.dmgCrewMate(ids[randomIntwithRange(0, ids.length - 1)], 20)
             this.update()
             return
         }

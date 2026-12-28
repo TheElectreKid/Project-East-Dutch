@@ -2,10 +2,12 @@ import { GAME_DATA } from "./paths.js"
 import r from 'raylib'
 import fs from 'fs'
 import { eventManager, evntChcRolls} from "./events.js"
-import { gameState } from "./gameState.js"
+import { gameState , transitionStateTo} from "./gameState.js"
 import { playerCurrent } from "./player.js"
 import { randomIntwithRange, randomNumwithRange, calculateMean, getPercentage} from "./utils.js"
-import { supplyShop, supplyItemData} from "./supply.js"
+import { supplyShop, supplyItemData } from "./supply.js"
+
+const resultData = {}
 
 const voyageStates = Object.freeze({
     DOCK: 0,
@@ -118,6 +120,10 @@ const voyage = {
     invDisplayNames: [],
     invDisplayQtys: [], 
     noticeMsg: "",
+    notices: [],
+    startCrew: 0,
+    startCargo: 0,
+    outcome: null,
 
     initVoyage() {
         // --- Guard Clauses ---
@@ -141,6 +147,7 @@ const voyage = {
         }
 
         // --- Voyage Initialization ---
+        this.clearVoyageStates() //fresh start every voyage
         this.commissionTitle = gameState.activeCommission.title
         this.type = gameState.activeCommission.type
         this.difficulty = gameState.activeCommission.difficulty
@@ -187,12 +194,15 @@ const voyage = {
         this.shipDurability = this.shipMaxDurability
         this.maxCargo = playerCurrent.loadedPlayerData.currentShip.cargo
         this.maxPassengers = playerCurrent.loadedPlayerData.currentShip.passengers
+        this.startCrew = Object.keys(this.crewMates).length
+        this.startCargo = this.currCargo ?? 0
 
         return 0;
     },
 
     updateVoyage() {
         const lastSec = Math.floor(this.gameSecs)
+        let newDay = false
 
         //Set gameSecs as the primary tracker for time
         this.gameSecs += r.GetFrameTime()
@@ -203,6 +213,7 @@ const voyage = {
             this.gameSecs = 0
             this.lastDaysElapsed = this.daysElapsed
             this.daysElapsed++
+            newDay = true
         }
 
         //Update distance travelled ONLY during TRAVELING state
@@ -218,11 +229,8 @@ const voyage = {
             }
         }
 
-        //Heal crewMates for every day elapsed
-        if (this.daysElapsed > this.lastDaysElapsed) { 
-            //Days heal crewmates slowly
-            this.healCrewMates()
-        }
+        //Once per day: eat, drink, heal
+        if (newDay) this.newDay()
         //Event Trigger ===============================================================================
         if (this.eventTrigger) {
             this.eventTrigger = false
@@ -241,29 +249,84 @@ const voyage = {
 
     },
 
+    getResultData() {
+        const crewEntries = Object.values(this.crewMates ?? {})
+        const survivingCrew = crewEntries.filter(crew => Number(crew?.health ?? 0) > 0)
+        const deadCrewCount = Math.max(0, this.startCrew - survivingCrew.length)
+
+        const durabilityPct = this.shipMaxDurability > 0
+            ? Math.round((this.shipDurability / this.shipMaxDurability) * 100)
+            : 0
+
+        const completionPct = this.distanceToCover > 0
+            ? Math.min(100, Math.round((this.distanceTraveled / this.distanceToCover) * 100))
+            : 0
+
+        return {
+            commission: {
+                title: this.commissionTitle,
+                type: this.type,
+                difficulty: this.difficulty,
+                risk: this.risk,
+                payout: this.payout,
+                distanceToCover: this.distanceToCover,
+                distanceTraveled: this.distanceTraveled,
+                completionPct,
+            },
+            ship: {
+                name: this.shipName,
+                type: this.shipType,
+                durability: this.shipDurability,
+                maxDurability: this.shipMaxDurability,
+                durabilityPct,
+            },
+            crew: {
+                totalInitial: this.startCrew,
+                survivingCount: survivingCrew.length,
+                deadCount: deadCrewCount,
+                meanHealth: this.getMeanHealth(),
+                passengers: this.currPassengers,
+                cargo: this.currCargo,
+                cargoStart: this.startCargo,
+            },
+            voyage: {
+                daysElapsed: this.daysElapsed,
+                finalState: this.currentState,
+                finalWeather: this.currentWeather,
+                supplyUse: this.supplyUse,
+                remainingInventory: { ...this.inventory },
+                lastNotice: this.noticeMsg,
+            },
+        }
+    },
+
+    //Called by voyage.logic when the voyage ends. outcome: "ARRIVED" -> RESULT screen, "LOST" -> GAME_OVER screen
+    finishVoyage(outcome, cause = "") {
+        for (const k of Object.keys(resultData)) delete resultData[k]
+        Object.assign(resultData, this.getResultData(), { outcome, cause })
+        if (outcome === "ARRIVED") {
+            const d = resultData
+            const cargoPct = d.crew.cargoStart ? d.crew.cargo / d.crew.cargoStart : 1
+            const crewPct = d.crew.totalInitial ? d.crew.survivingCount / d.crew.totalInitial : 1
+            const score = cargoPct * 30 + crewPct * 30 + d.ship.durabilityPct * 0.2 + d.crew.meanHealth * 0.2
+            const table = [[90, "S", 1.2], [75, "A", 1.0], [60, "B", 0.85], [45, "C", 0.7], [30, "D", 0.5], [0, "E", 0.3]]
+            const [, rating, mult] = table.find(t => score >= t[0])
+            d.score = Math.round(score)
+            d.rating = rating
+            d.multiplier = mult
+            d.reward = Math.round(this.payout * mult)
+            d.wages = Object.values(this.crewMates).reduce((sum, c) => sum + (c.wage ?? 0), 0)
+            d.net = d.reward - d.wages
+        }
+        this.clearVoyageStates()
+        transitionStateTo(gameState, outcome === "ARRIVED" ? "RESULT" : "GAME_OVER")
+    },
+
     //=========================================================================================================================
+    //Messages queue up and are dismissed one at a time (see voyage.logic.js)
     log(text) {
         console.log(text)
-        voyage.prevCurrState = voyage.currentState
-        voyage.currentState = voyageStates.NOTICE
-        voyage.noticeMsg = text
-
-        let timer = 0
-        //Set gameSecs as the primary tracker for time
-        timer += r.GetFrameTime()
-
-        //Even when not moving, time must still pass. 
-        //Every twenty-four seconds, a day will have passed
-        if (timer >= 2) {
-            this.gameSecs = 0
-            timer = voyage.prevCurrState  
-        }
-
-
-        // I need a better log, something with a buffer where every message is store temporarily and it must be cleared out 
-        // by the player one by one until the buffer is cleared
-        // or we could just do a chat thing and render the console.log itself so that every change during gameplay is immediate, making 
-        // voyage.log obsolete
+        this.notices.push(text)
     },
     //==========================================================================================================================
 
@@ -335,6 +398,32 @@ const voyage = {
         }
 
         return crewMate.health
+    },
+        
+    //Use up an item; at zero it leaves the inventory entirely (same as selling in the supply shop)
+    useItem(id, amount) {
+        const left = Number(this.inventory[id] ?? 0) - amount
+        if (left <= 0) delete this.inventory[id]
+        else this.inventory[id] = left
+    },
+
+    newDay() {
+        //Flat daily drain per supply (food and water), set by the ration level
+        const DAILY_USE = {
+            [supplyUseStates.BARELY]: 1,
+            [supplyUseStates.MEAGER]: 2,
+            [supplyUseStates.FILLING]: 3,
+        }
+        const need = DAILY_USE[this.supplyUse] ?? 3
+        let short = false
+        for (const id of [0, 1]) { // 0 = Food, 1 = Water
+            const have = Number(this.inventory[id] ?? 0)
+            if (have < need) short = true
+            this.useItem(id, need)
+        }
+        if (!short) return this.healCrewMates()
+        for (const id of Object.keys(this.crewMates)) this.dmgCrewMate(id, 3)
+        this.log("Food or water ran short! The crew is weakening.")
     },
 
     healCrewMates() {
@@ -447,7 +536,7 @@ const voyage = {
         // Deduct materials from voyage inventory
         for (const item of costs) {
             const currentQty = Number(this.inventory[item.id] ?? 0)
-            this.inventory[item.id] = Math.max(0, currentQty - item.required)
+            this.useItem(item.id, item.required)
         }
 
         const amountToRestore = restoreAmount ?? (this.shipMaxDurability - this.shipDurability)
@@ -601,7 +690,7 @@ const voyage = {
         }
 
         const invKey = String(med.id) in this.inventory ? String(med.id) : med.id
-        this.inventory[invKey] = Math.max(0, Number(this.inventory[invKey] ?? 0) - effect.cratesNeeded)
+        this.useItem(invKey, effect.cratesNeeded)
 
         if ("disease" in crewMate) crewMate.disease = null
         if ("illness" in crewMate) crewMate.illness = null
@@ -655,6 +744,10 @@ const voyage = {
         this.lastDaysElapsed = 0
         this.daysElapsed = 0
         this.distanceCovered = 0
+        this.notices = []
+        this.outcome = null
+        this.startCrew = 0
+        this.startCargo = 0
         this.messageLog = ""
         this.messageBool = false
 
@@ -668,4 +761,4 @@ const voyage = {
 
 //========================================================================================
 
-export { voyageStates, weatherStates, supplyUseStates, voyage }
+export { voyageStates, weatherStates, supplyUseStates, voyage, resultData}

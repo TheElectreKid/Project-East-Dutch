@@ -616,17 +616,22 @@ const guiComponents = {
             selectedColor = r.YELLOW,
         } = options
 
-        const msgWidth = r.MeasureTextEx(font, _popUp.message, fontSize, spacing).x
+        //Wrap long messages so the box never runs off the screen
+        const maxTextWidth = this.screenWidth - 100
+        const lines = this.wrapText(font, String(_popUp.message), fontSize, spacing, maxTextWidth)
+        const lineHeight = fontSize + 4
+        const msgWidth = Math.max(...lines.map(l => this.measureText(font, l, fontSize, spacing)))
         const width = msgWidth + 40
-        const height = 50
+        const height = Math.max(50, lines.length * lineHeight + 32)
         const x = (this.screenWidth - width) / 2
         const y = (this.screenHeight - height) / 2
-        const msgX = x + (width - msgWidth) / 2
 
         this.drawPanel(x, y, width, height, { borderThickness })
 
-
-        r.DrawTextEx(font, _popUp.message, { x: msgX, y: y + 18 }, fontSize, spacing, textColor)
+        lines.forEach((line, i) => {
+            const lineX = x + (width - this.measureText(font, line, fontSize, spacing)) / 2
+            r.DrawTextEx(font, line, { x: lineX, y: y + 16 + i * lineHeight }, fontSize, spacing, textColor)
+        })
     },
     /**
      * Draws a horizontal menu list with a selector arrow.

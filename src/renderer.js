@@ -7,6 +7,8 @@ import { draw as drawShipBuilder} from './screens/shipBuilder.form.js'
 import { draw as drawTavern} from './screens/tavern.form.js'
 import { draw as drawCommissionSelect } from './screens/commission.form.js'
 import { draw as drawDeparture } from './screens/departure.form.js'
+import { draw as drawResult } from './screens/results.form.js'
+import { draw as drawGameOver } from './screens/gameover.form.js'
 //Not really the correct name for this file, but too late for that lmao
 
 function render(gameState, font) {
@@ -37,6 +39,12 @@ function render(gameState, font) {
             break
         case "DEPARTURE":
             drawDeparture(gameState, font)
+            break
+        case "RESULT":
+            drawResult(gameState, font)
+            break
+        case "GAME_OVER":
+            drawGameOver(gameState, font)
             break
 
     }

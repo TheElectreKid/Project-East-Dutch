@@ -1,0 +1,55 @@
+Complete the voyage loop: arrival, results, game over, supplies
+
+Voyage end
+- Add checkVoyageEnd() in voyage.logic.js. The voyage now ends on arrival
+  (distanceTraveled >= distanceToCover), when ship durability hits 0, or when
+  the crew is all dead.
+- Remove the old end check in updateVoyage(); it compared against
+  distanceCovered, which never changes, so it could never fire.
+- Add voyage.finishVoyage(outcome, cause). It snapshots resultData, scores
+  the voyage, clears voyage state and moves to RESULT or GAME_OVER.
+
+Result screen
+- Implement results.logic.js and results.form.js.
+- Rating S-E from cargo kept, crew alive, hull and mean crew health.
+  Multiplier on payout: S x1.2, A x1.0, B x0.85, C x0.7, D x0.5, E x0.3.
+  Crew wages are deducted.
+- Enter pays out, refreshes the hiring pool, writes the save and returns to
+  PREPARATION.
+
+Game over screen
+- Add GAME_OVER state with gameover.logic.js and gameover.form.js, wired into
+  gameStateHandler and render().
+- Shows cause, days survived and route progress. Nothing is saved; Enter
+  clears global state and returns to TITLE_SCREEN.
+
+Voyage state
+- initVoyage() now calls clearVoyageStates() so voyages no longer inherit
+  distance, days, weather or events from the last one.
+- Track startCrew and startCargo for the results math.
+
+Notices
+- Replace the noticeMsg / NOTICE state with a notices[] queue. Messages are
+  read one at a time, block input until dismissed, and can no longer
+  overwrite each other or soft-lock the game.
+
+Supplies and crew
+- Add newDay(): food and water drain at a flat daily rate set by the ration
+  level (Barely 1, Meager 2, Filling 3). Running short damages the crew;
+  otherwise they heal.
+- Fix healCrewMates() running every frame while docked. Daily logic now runs
+  once per day rollover.
+- Add voyage.useItem(). Items that reach zero are deleted from the inventory
+  (repairs, treatment, daily use, tempest water loss), matching the supply
+  shop's sell behavior.
+- Disease event now injures a random crew member.
+
+UI
+- drawPopUp() word-wraps long messages with wrapText() and sizes the box to
+  fit.
+- Pirate standoff: one stat per line; menu moved down to y=205.
+- Round displayed speed, distance and durability to remove float noise.
+
+Audio
+- Play sea ambiance during the voyage so it also starts when entering
+  through the debug jump.

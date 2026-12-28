@@ -60,7 +60,24 @@ function update(gameState) {
 if (gameState.loadingScreen) {
     gameState.nowLoading()
     return 
-} else 
+}
+
+    audioManager.playPirate4()
+    audioManager.playSeaCalm()
+
+
+
+// Notices block everything until read
+if (voyage.notices.length > 0) {
+    guiComponents.showPopUp(voyage.notices[0])
+    if (inputHandler.isConfirm()) {
+        audioManager.playConfirmSound()
+        voyage.notices.shift()
+        guiComponents.closePopUp()
+    }
+    return
+}
+if (checkVoyageEnd()) return
 
 //=================================================================================
 // Surface Game Logic
@@ -329,15 +346,22 @@ if (gameState.loadingScreen) {
         voyage.updateVoyage()
     }
     
-    if (voyage.currentState === voyageStates.NOTICE) {
-        guiComponents.showPopUp(voyage.noticeMsg)
-        if (inputHandler.isConfirm()) {
-            guiComponents.closePopUp()
-        }
-    } else {
-        guiComponents.closePopUp()
-    }
 }
+
+function checkVoyageEnd() {
+    if (voyage.currentState === voyageStates.EVENT) return false
+    let outcome = null, cause = ""
+    if (voyage.shipDurability <= 0) { outcome = "LOST"; cause = "The ship broke apart and sank beneath the waves." }
+    else if (Object.keys(voyage.crewMates).length === 0) { outcome = "LOST"; cause = "Every last soul aboard has perished." }
+    else if (voyage.distanceTraveled >= voyage.distanceToCover) outcome = "ARRIVED"
+    if (!outcome) return false
+    currentMenu = menuStates.ACTION
+    ACTION_MENU_INDEX = 0
+    voyage.finishVoyage(outcome, cause)
+    return true
+}
+
+
 
 export {
     update,

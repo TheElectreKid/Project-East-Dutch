@@ -347,7 +347,7 @@ if (voyage.currentState === voyageStates.EVENT) {
 }
 //===========================================================================================================================
 
-if (voyage.currentState === voyageStates.NOTICE) {
+if (guiComponents.isPopUpActive()) {
     guiComponents.drawPopUp(font)
 }
 
